@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { DadosGlobaisPage } from './pages/DadosGlobaisPage';
+import { FontesPage } from './pages/FontesPage';
+import { HomePage } from './pages/HomePage';
+import { ModelosPage } from './pages/ModelosPage';
+import { SobrePage } from './pages/SobrePage';
+
+function normalizePath(pathname: string): string {
+  if (pathname === '/sobre' || pathname === '/sobre/') return '/sobre';
+  if (pathname === '/dados' || pathname === '/dados/') return '/dados';
+  if (pathname === '/modelos' || pathname === '/modelos/') return '/modelos';
+  if (pathname === '/fontes' || pathname === '/fontes/') return '/fontes';
+  return '/';
+}
+
+export function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    normalizePath(window.location.pathname)
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((target: string) => {
+    if (target.startsWith('/#')) {
+      const hashId = target.slice(2);
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', target);
+        setCurrentPath('/');
+        setTimeout(() => {
+          document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      } else {
+        document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const next = normalizePath(target);
+    if (next !== window.location.pathname) {
+      window.history.pushState({}, '', next);
+    }
+    setCurrentPath(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  return (
+    <div
+      id="top"
+      className="min-h-screen bg-[var(--superfice)] text-[var(--text-dark)] flex flex-col"
+    >
+      <Header currentPath={currentPath} onNavigate={navigate} />
+
+      <main className="pt-[67px] flex-1 w-full">
+        {currentPath === '/sobre' && <SobrePage />}
+        {currentPath === '/dados' && <DadosGlobaisPage />}
+        {currentPath === '/modelos' && <ModelosPage />}
+        {currentPath === '/fontes' && <FontesPage />}
+        {currentPath === '/' && <HomePage onNavigate={navigate} />}
+      </main>
+
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+}
+
+export default App;

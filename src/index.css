@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  /* Semantic Colors — Light Mode (Figma: Cores) */
+  --superfice: #f6f6f6;
+  --card: #ebeaf9;
+  --header: #09006b;
+  --text-dark: #030024;
+  --text-light: #ebeaf9;
+  --text-muted: #6a64ac;
+  --elevation-1: rgba(0, 0, 0, 0.1);
+
+  /* Color Styles — CTA / Indigo */
+  --cta-05: #ebeaf9;
+  --cta-10: #c1bedd;
+  --cta-20: #9d99c8;
+  --cta-30: #6a64ac;
+  --cta-40: #3f388c;
+  --cta-50: #251d7d;
+  --cta-60: #181072;
+  --cta-70: #09006b;
+  --cta-80: #070051;
+  --cta-90: #030024;
+
+  /* Color Styles — Gray & Pure */
+  --gray-05: #f1f1f1;
+  --gray-10: #c8c8c8;
+  --gray-20: #cbcbcb;
+  --gray-30: #afafaf;
+  --gray-40: #8b8b8b;
+  --gray-50: #6c6c6c;
+  --gray-60: #434343;
+  --gray-70: #2b2b2b;
+  --gray-80: #1b1b1b;
+  --gray-90: #0d0d0d;
+  --pure-00: #ffffff;
+  --pure-90: #000000;
+
+  /* Color Styles — Yellow & Orange */
+  --yellow-20: #deb932;
+  --orange-50: #de8e32;
+
+  /* Typography Scale — Mobile (Figma: Textos -> Mobile mode) */
+  --size-h1: 70px;
+  --size-h2: 50px;
+  --size-h3: 54px;
+  --size-h4: 44px;
+  --size-h5: 36px;
+  --size-h6: 26px;
+  --size-p: 22px;
+  --size-small: 16px;
+  --size-body-md: 14px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    /* Typography Scale — Desktop (Figma: Textos -> Desktop mode) */
+    --size-h1: 64px;
+    --size-h2: 48px;
+    --size-h3: 52px;
+    --size-h4: 40px;
+    --size-h5: 32px;
+    --size-h6: 24px;
+    --size-p: 20px;
+    --size-small: 16px;
+    --size-body-md: 14px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--superfice);
+  color: var(--text-dark);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-inter {
+  font-family: "Inter", sans-serif;
+}
+
+.font-inria {
+  font-family: "Inria Sans", sans-serif;
+}
+
+.font-pt {
+  font-family: "PT Sans", sans-serif;
+}

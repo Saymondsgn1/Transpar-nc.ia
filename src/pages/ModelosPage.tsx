@@ -1,0 +1,208 @@
+import React, { useState } from 'react';
+import { CardDeModelo } from '../components/CardDeModelo';
+
+const FILTER_OPTIONS_1 = ['Todos os setores', 'Saúde', 'Educação', 'Justiça', 'Finanças'];
+const FILTER_OPTIONS_2 = ['Mais recentes', 'Mais transparentes', 'Ordem alfabética'];
+
+type FiltroProps = {
+  label: string;
+  options: string[];
+};
+
+const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState(label);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        className="border-[0.5px] border-black border-solid flex gap-[16px] items-center justify-center px-[12px] py-[8px] rounded-[8px] shrink-0 cursor-pointer hover:bg-black/5 transition-colors"
+        data-name="Filtro"
+      >
+        <span className="font-inter font-semibold leading-normal text-[12px] text-black whitespace-nowrap">
+          {selected}
+        </span>
+        <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
+          <img
+            alt=""
+            src="/assets/76500.svg"
+            width={8}
+            height={8}
+            className={`block size-[8px] transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </span>
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute left-0 top-[38px] z-20 min-w-[170px] bg-[var(--superfice)] border border-black/20 rounded-[8px] py-1 shadow-lg"
+        >
+          {options.map((opt) => (
+            <li key={opt}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={selected === opt}
+                onClick={() => {
+                  setSelected(opt);
+                  setOpen(false);
+                }}
+                className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
+              >
+                {opt}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+export const ModelosPage: React.FC = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  return (
+    <div
+      className="mx-auto flex w-full max-w-[1440px] flex-col gap-[64px] lg:gap-[96px] items-center px-4 sm:px-8 xl:px-[60px] py-[48px] lg:py-[80px]"
+      data-name="Modelos"
+    >
+      {/* Header + Search + Filters */}
+      <section className="flex flex-col gap-[24px] items-start w-full">
+        <h1 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[28px] lg:text-[length:var(--size-h5)] w-full">
+          Modelos
+        </h1>
+
+        <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-p)] w-full whitespace-pre-wrap break-words">
+          {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum `}
+        </p>
+
+        {/* Search Input */}
+        <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex items-center justify-between px-6 sm:px-[48px] py-[12px] rounded-[80px] w-full gap-4">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Pesquise por modelo"
+            aria-label="Pesquise por modelo"
+            className="w-full bg-transparent outline-none font-inter font-normal italic leading-normal text-[16px] sm:text-[20px] text-[var(--text-dark)] placeholder:italic placeholder:text-[var(--text-muted)]"
+          />
+          <div className="relative shrink-0 size-[28px] sm:size-[36px]" data-name="akar-icons:search">
+            <img
+              alt=""
+              src="/assets/3423a.svg"
+              width={36}
+              height={36}
+              className="block size-full"
+            />
+          </div>
+        </div>
+
+        {/* Filters & View Mode Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-4 w-full">
+          <div className="flex flex-wrap items-center gap-[16px] sm:gap-[20px]">
+            <div className="flex gap-[8px] items-center">
+              <div className="h-[20px] relative shrink-0 w-[21.25px]">
+                <img
+                  alt=""
+                  src="/assets/7ae8b.svg"
+                  width={21}
+                  height={20}
+                  className="block size-full"
+                />
+              </div>
+              <span className="font-inter font-bold leading-normal text-black text-[length:var(--size-small)] whitespace-nowrap">
+                Filtros:
+              </span>
+            </div>
+
+            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_1} />
+            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_2} />
+          </div>
+
+          <div className="flex gap-[12px] items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label="Visualização em grade"
+              aria-pressed={viewMode === 'grid'}
+              className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
+                viewMode === 'grid' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
+              }`}
+            >
+              <img
+                alt=""
+                src="/assets/bfef4.svg"
+                width={24}
+                height={24}
+                className="block size-[24px]"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-label="Visualização em lista"
+              aria-pressed={viewMode === 'list'}
+              className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
+                viewMode === 'list' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
+              }`}
+            >
+              <div className="-scale-y-100 rotate-180 size-[24px]">
+                <img
+                  alt=""
+                  src="/assets/c2f7e.svg"
+                  width={24}
+                  height={24}
+                  className="block size-[24px]"
+                />
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Recentes (8 cards) */}
+      <section className="flex flex-col gap-[48px] items-start w-full">
+        <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
+          Recentes
+        </h2>
+        <div
+          className={
+            viewMode === 'grid'
+              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-center justify-center sm:justify-start w-full'
+              : 'flex flex-col gap-[20px] w-full'
+          }
+        >
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <CardDeModelo key={idx} viewMode={viewMode} />
+          ))}
+        </div>
+      </section>
+
+      {/* Todos (16 cards) */}
+      <section className="flex flex-col gap-[48px] items-start w-full">
+        <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
+          Todos
+        </h2>
+        <div
+          className={
+            viewMode === 'grid'
+              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-center justify-center sm:justify-start w-full'
+              : 'flex flex-col gap-[20px] w-full'
+          }
+        >
+          {Array.from({ length: 16 }).map((_, idx) => (
+            <CardDeModelo key={idx} viewMode={viewMode} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
