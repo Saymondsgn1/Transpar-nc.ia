@@ -22,8 +22,7 @@ export const FonteCard: React.FC<FonteCardProps> = ({
             />
           </div>
           <p className="font-inria font-normal leading-normal overflow-hidden text-[24px] text-[var(--text-dark)] text-ellipsis w-full px-4 lg:px-0 lg:w-[504px] whitespace-nowrap">
-            MC ratão declara que que é novo aliado do comando
-            {' '}vermelho e é assasinado por inimigos da facção no interior de pindamonhangaba
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </p>
         </div>
       </article>
@@ -47,8 +46,8 @@ export const FonteCard: React.FC<FonteCardProps> = ({
       </div>
       <div className="absolute bottom-0 left-0 right-0 bg-[var(--card)] flex flex-col items-center justify-center overflow-hidden px-6 sm:px-[48px] py-[20px]">
         <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] sm:text-[length:var(--size-h6)] w-full lg:w-[641.349px] break-words">
-          MC ratão declara que que é novo aliado do comando <br aria-hidden="true" className="hidden lg:inline" />
-          vermelho e é assasinado por inimigos da facção no interior de pindamonhangaba
+          Lorem ipsum dolor sit amet, consectetur adipiscing <br aria-hidden="true" className="hidden lg:inline" />
+          elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
         </p>
       </div>
     </article>
