@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96.4575" height="85.4187" viewBox="0 0 96.4575 85.4187" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Ellipse 14">
+<use xlink:href="#stroke0_0_13" fill="#09006B"/>
+<mask id="stroke1_0_13" maskUnits="userSpaceOnUse" x="7.62939e-06" y="0" width="97" height="86" fill="black">
+<rect fill="white" x="7.62939e-06" width="97" height="86"/>
+<use xlink:href="#stroke0_0_13"/>
+</mask>
+<path d="M3 3C21.2671 3 39.199 7.90561 54.9222 17.2043C70.6455 26.503 83.5831 39.8536 92.3833 55.8611L46.0291 81.3445C41.7927 73.6385 35.5645 67.2115 27.9954 62.7352C20.4262 58.2588 11.7938 55.8972 3.00001 55.8972L3 3Z" stroke-width="6" stroke="#F3F6FF" mask="url(#stroke1_0_13)"/>
+</g>
+<defs>
+<path id="stroke0_0_13" d="M3 3C21.2671 3 39.199 7.90561 54.9222 17.2043C70.6455 26.503 83.583 39.8536 92.3833 55.8611L46.0291 81.3445C41.7927 73.6385 35.5645 67.2115 27.9954 62.7352C20.4262 58.2588 11.7938 55.8972 3.00001 55.8972L3 3Z"/>
+</defs>
+</svg>

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { CompararModelosPage } from './pages/CompararModelosPage';
 import { DadosGlobaisPage } from './pages/DadosGlobaisPage';
 import { FontesPage } from './pages/FontesPage';
 import { HomePage } from './pages/HomePage';
+import { ModeloAbertoPage } from './pages/ModeloAbertoPage';
 import { ModelosPage } from './pages/ModelosPage';
 import { SobrePage } from './pages/SobrePage';
 
@@ -11,6 +13,14 @@ function normalizePath(pathname: string): string {
   if (pathname === '/sobre' || pathname === '/sobre/') return '/sobre';
   if (pathname === '/dados' || pathname === '/dados/') return '/dados';
   if (pathname === '/modelos' || pathname === '/modelos/') return '/modelos';
+  if (
+    pathname === '/modelo' ||
+    pathname === '/modelo/' ||
+    pathname.startsWith('/modelos/')
+  ) {
+    return '/modelos/gemini';
+  }
+  if (pathname === '/comparar' || pathname === '/comparar/') return '/comparar';
   if (pathname === '/fontes' || pathname === '/fontes/') return '/fontes';
   return '/';
 }
@@ -60,8 +70,12 @@ export function App() {
 
       <main className="pt-[67px] flex-1 w-full">
         {currentPath === '/sobre' && <SobrePage />}
-        {currentPath === '/dados' && <DadosGlobaisPage />}
-        {currentPath === '/modelos' && <ModelosPage />}
+        {currentPath === '/dados' && <DadosGlobaisPage onNavigate={navigate} />}
+        {currentPath === '/modelos' && <ModelosPage onNavigate={navigate} />}
+        {currentPath === '/modelos/gemini' && (
+          <ModeloAbertoPage onNavigate={navigate} />
+        )}
+        {currentPath === '/comparar' && <CompararModelosPage />}
         {currentPath === '/fontes' && <FontesPage />}
         {currentPath === '/' && <HomePage onNavigate={navigate} />}
       </main>

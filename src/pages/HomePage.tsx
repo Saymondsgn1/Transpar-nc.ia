@@ -8,10 +8,16 @@ import { LogoAnimado } from '../components/LogoAnimado';
 import { StarRating } from '../components/StarRating';
 import { ValoresCard } from '../components/ValoresCard';
 
-const GRANDES_AREAS = Array.from({ length: 8 }, () => ({
-  titulo: 'Impacto ambiental e sustentabilidade',
-  hasImage: true,
-}));
+const GRANDES_AREAS = [
+  { titulo: 'Impacto ambiental e sustentabilidade', hasImage: true },
+  { titulo: 'Recursos e infraestrutura', hasImage: true },
+  { titulo: 'Resultados e desempenho', hasImage: true },
+  { titulo: 'Impacto e humano', hasImage: true },
+  { titulo: 'Desenvolvimento e funcionamento', hasImage: true },
+  { titulo: 'Acesso e distribuição', hasImage: true },
+  { titulo: 'Dados e propriedade intelectual', hasImage: true },
+  { titulo: 'Privacidade e segurança', hasImage: true },
+];
 
 type HomePageProps = {
   onNavigate: (path: string) => void;
@@ -53,29 +59,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <h1 className="font-inter font-bold text-[clamp(42px,10.5vw,64px)] lg:text-[length:var(--size-h1)] leading-normal">
                     Transparênc.IA
                   </h1>
-                  <p className="font-inter font-normal text-[length:var(--size-small)]">
-                    Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet,{' '}
-                  </p>
+                  <div className="font-inter font-normal text-[length:var(--size-small)] leading-normal">
+                    <p className="mb-0">
+                      Portal de transparência de informações sobre modelos de inteligências artificiais,
+                    </p>
+                    <p>
+                      focado na disponibilização de dados precisos sobre as tecnologias.
+                    </p>
+                  </div>
                 </div>
                 <p className="font-inter font-normal text-[24px] sm:text-[28px] lg:text-[length:var(--size-h5)] max-w-[782px]">
-                  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum{' '}
+                  No portal você poderá navegar por entre os modelos de inteligências artificiais, podendo analisar os seus dados e compará-las.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-[16px] sm:gap-[24px] items-start">
                 <a
-                  href="#comparar"
-                  className="bg-[var(--cta-70)] inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-semibold leading-normal text-[length:var(--size-small)] text-white whitespace-nowrap hover:opacity-90 transition-opacity"
+                  href="/comparar"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/comparar');
+                  }}
+                  className="bg-[var(--cta-70)] inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[length:var(--size-p)] text-white whitespace-nowrap hover:opacity-90 transition-opacity"
                   data-name="CTA"
                 >
                   <span>Comparar modelos</span>
-                  <img
-                    alt=""
-                    src="/assets/95dba.svg"
-                    width={24}
-                    height={24}
-                    className="block size-[24px]"
-                  />
                 </a>
                 <a
                   href="/modelos"
@@ -83,17 +91,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('/modelos');
                   }}
-                  className="border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-semibold leading-normal text-[var(--cta-90)] text-[length:var(--size-small)] whitespace-nowrap hover:bg-[var(--cta-05)] transition-colors"
+                  className="border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:bg-[var(--cta-05)] transition-colors"
                   data-name="CTA"
                 >
                   <span>Ver todos os modelos</span>
-                  <img
-                    alt=""
-                    src="/assets/6ef6d.svg"
-                    width={24}
-                    height={24}
-                    className="block size-[24px]"
-                  />
                 </a>
               </div>
             </div>
@@ -133,6 +134,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               key={idx}
               titulo={area.titulo}
               hasImage={area.hasImage}
+              onClick={() => onNavigate('/modelos')}
             />
           ))}
         </div>
@@ -237,21 +239,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
               A iniciativa
             </h2>
-            <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-black w-full">
-              <p className="mb-0">
-                Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum tincidunt non Nullam non Lorem eget dui. Cras{' '}
-              </p>
-              <p className="mb-0">
-                est. id enim. lorem. non, odio Vestibulum placerat Donec urna nisi Quisque Ut diam nec lacus nisi facilisis hendrerit sapien Vestibulum leo. Cras placerat Ut{' '}
-              </p>
+            <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-[var(--text-dark)] w-full">
               <p>
-                in Cras dolor non. vehicula, sodales. elementum sodales. felis, gravida facilisis leo. dignissim,{' '}
+                O Transparênc.IA é um portal de acesso às informações sobre as inteligências artificiais. A organização tem como propósito oferecer a transparência de dados importantes relacionados a essas ferramentas, para que os usuários possam fazer o balanço crítico das IAs que utilizam. Por meio de pesquisas intensas, a iniciativa busca apresentar as informações de maneira coerente e com clareza.
               </p>
             </div>
             <div className="flex flex-col items-end justify-center w-full">
               <Cta
                 propriedade1="Texto"
-                texto="Ver todas as fontes"
+                texto="Sobre a iniciativa"
                 onClick={() => onNavigate('/sobre')}
               />
             </div>
@@ -284,15 +280,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
               De onde vem os dados
             </h2>
-            <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-black w-full">
-              <p className="mb-0">
-                Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum tincidunt non Nullam non Lorem eget dui. Cras{' '}
-              </p>
-              <p className="mb-0">
-                est. id enim. lorem. non, odio Vestibulum placerat Donec urna nisi Quisque Ut diam nec lacus nisi facilisis hendrerit sapien Vestibulum leo. Cras placerat Ut{' '}
-              </p>
+            <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-[var(--text-dark)] w-full">
               <p>
-                in Cras dolor non. vehicula, sodales. elementum sodales. felis, gravida facilisis leo. dignissim,{' '}
+                Como um dos principais objetivos da iniciativa é oferecer dados claros e totalmente transparentes, as informações contidas no site são originárias de pesquisas intensas e confiáveis. Assim, os dados obtidos vêm de portais focados em assuntos de tecnologias, artigos científicos e de descrições dadas pelas empresas de IA.
               </p>
             </div>
           </div>

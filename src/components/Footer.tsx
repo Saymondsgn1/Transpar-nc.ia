@@ -5,7 +5,7 @@ const FOOTER_LINKS = [
   { label: 'Sobre', path: '/sobre' },
   { label: 'Modelos', path: '/modelos' },
   { label: 'Dados', path: '/dados' },
-  { label: 'Comparar modelo', path: '/#comparar' },
+  { label: 'Comparar modelo', path: '/comparar' },
 ] as const;
 
 type FooterProps = {
@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Transparênc.IA
             </p>
             <p className="font-inter font-normal text-[length:var(--size-small)] max-w-[425px]">
-              Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum tincidunt non Nullam non Lorem eget dui. Cras{' '}
+              Portal de transparência de informações sobre modelos de inteligências artificiais, focado na disponibilização de dados precisos sobre as tecnologias.
             </p>
           </div>
 

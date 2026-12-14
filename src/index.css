@@ -3,21 +3,21 @@
 :root {
   /* Semantic Colors — Light Mode (Figma: Cores) */
   --superfice: #f6f6f6;
-  --card: #ebeaf9;
+  --card: #f3f6ff;
   --header: #09006b;
   --text-dark: #030024;
-  --text-light: #ebeaf9;
-  --text-muted: #6a64ac;
+  --text-light: #f3f6ff;
+  --text-muted: #6b7ebd;
   --elevation-1: rgba(0, 0, 0, 0.1);
 
   /* Color Styles — CTA / Indigo */
-  --cta-05: #ebeaf9;
-  --cta-10: #c1bedd;
-  --cta-20: #9d99c8;
-  --cta-30: #6a64ac;
-  --cta-40: #3f388c;
+  --cta-05: #f3f6ff;
+  --cta-10: #ebebff;
+  --cta-20: #999bc8;
+  --cta-30: #6b7ebd;
+  --cta-40: #405fa4;
   --cta-50: #251d7d;
-  --cta-60: #181072;
+  --cta-60: #171874;
   --cta-70: #09006b;
   --cta-80: #070051;
   --cta-90: #030024;
@@ -39,6 +39,7 @@
   /* Color Styles — Yellow & Orange */
   --yellow-20: #deb932;
   --orange-50: #de8e32;
+  --orange-60: #ca7a1e;
 
   /* Typography Scale — Mobile (Figma: Textos -> Mobile mode) */
   --size-h1: 70px;

@@ -18,7 +18,7 @@ export const SobrePage: React.FC = () => {
             Sobre a iniciativa
           </h1>
           <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-h6)] w-full whitespace-pre-wrap break-words">
-            {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum Donec tortor. lacus, ex Morbi elit. `}
+            O Transparênc.IA é um portal de acesso às informações sobre as inteligências artificiais. A organização tem como propósito oferecer a transparência de dados importantes relacionados a essas ferramentas, para que os usuários possam fazer o balanço crítico das IAs que utilizam. Por meio de pesquisas intensas, a iniciativa busca apresentar as informações de maneira coerente e com clareza.
           </p>
         </div>
       </section>
@@ -44,9 +44,14 @@ export const SobrePage: React.FC = () => {
           <h2 className="font-inter font-bold text-[32px] lg:text-[length:var(--size-h4)] w-full">
             História
           </h2>
-          <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-h6)] w-full whitespace-pre-wrap break-words">
-            {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum Donec tortor. lacus, ex Morbi elit. varius ultrices nisl.`}
-          </p>
+          <div className="font-inter font-normal text-[18px] lg:text-[length:var(--size-h6)] w-full flex flex-col gap-6 break-words">
+            <p>
+              O projeto se originou da intenção de proporcionar uma fonte confiável de informações sobre inteligências artificiais. O grupo fundador da iniciativa compõe estudantes de design, e comumente em seus trabalhos e estudos o assunto da inteligência artificial é debatido: Será que realmente é uma boa ideia se aliar a essa ferramenta?
+            </p>
+            <p>
+              Por meio de pesquisas sobre as diversas áreas do Design, foi percebido que a integração da IA nesses meios já não era evitável. Softwares contam com cada vez mais funções generativas, portais de pesquisa utilizam IAs para suas informações e até mesmo a ferramenta passou a auxiliar aspectos de trabalho dos designers, assim como em diferentes profissões. Então, tendo em vista atividades cada vez mais integradas com a inteligência artificial, as incertezas a respeito de seus impactos também aumentaram.
+            </p>
+          </div>
         </div>
 
         <div className="relative rounded-[36px] shrink-0 size-[260px] sm:size-[314px] overflow-hidden">
@@ -70,7 +75,7 @@ export const SobrePage: React.FC = () => {
 
         <div className="flex flex-1 flex-col items-start min-w-0 w-full">
           <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-h6)] w-full whitespace-pre-wrap break-words">
-            {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum Donec tortor. lacus, ex Morbi elit. `}
+            Assim, a ideia do Transparênc.IA veio como uma solução para sanar as dúvidas frequentes sobre as IAs. Como um portal de transparência, o seu objetivo é oferecer o maior número de dados a respeito da IA, desde suas fontes de composição e datasets até os seus impactos sociais e ambientais. Sempre objetivando pela clareza dos dados, as informações obtidas são colocadas nas páginas, e as não divulgadas são classificadas como tal. Assim, o Transparênc.IA tem a intenção de que cada vez mais corporações, profissionais, e indivíduos em geral que utilizam as IAs possam ter as respostas que procuram sobre as ferramentas.
           </p>
         </div>
       </section>

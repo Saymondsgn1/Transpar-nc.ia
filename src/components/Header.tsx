@@ -46,7 +46,12 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         {/* Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-[30px]" aria-label="Navegação principal">
           {NAV_ITEMS.map((item) => {
-            const isActive = currentPath === item.path;
+            const isActive =
+              item.path === '/modelos'
+                ? currentPath === '/modelos' ||
+                  currentPath.startsWith('/modelos/') ||
+                  currentPath === '/modelo'
+                : currentPath === item.path;
             return (
               <a
                 key={item.label}
@@ -79,18 +84,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             />
           </button>
           <a
-            href="/#comparar"
-            onClick={(e) => handleLinkClick(e, '/#comparar')}
-            className="bg-[var(--text-light)] border border-black border-solid inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-semibold leading-normal text-[var(--cta-90)] text-[length:var(--size-small)] whitespace-nowrap hover:opacity-90 transition-opacity"
+            href="/comparar"
+            onClick={(e) => handleLinkClick(e, '/comparar')}
+            className="bg-[var(--text-light)] border border-black border-solid inline-flex items-center justify-center px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:opacity-90 transition-opacity"
           >
             <span>Comparar modelo</span>
-            <img
-              alt=""
-              src="/assets/de7c9.svg"
-              width={24}
-              height={24}
-              className="block size-[24px]"
-            />
           </a>
         </div>
 
@@ -137,8 +135,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               <span>PT-BR</span>
             </button>
             <a
-              href="/#comparar"
-              onClick={(e) => handleLinkClick(e, '/#comparar')}
+              href="/comparar"
+              onClick={(e) => handleLinkClick(e, '/comparar')}
               className="bg-[var(--text-light)] border border-black border-solid inline-flex items-center justify-center px-[16px] py-[8px] rounded-[12px] font-inter font-bold text-[var(--cta-90)] text-[14px]"
             >
               Comparar modelo

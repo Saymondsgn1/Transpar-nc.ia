@@ -64,7 +64,11 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
   );
 };
 
-export const ModelosPage: React.FC = () => {
+type ModelosPageProps = {
+  onNavigate?: (path: string) => void;
+};
+
+export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -80,7 +84,7 @@ export const ModelosPage: React.FC = () => {
         </h1>
 
         <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-p)] w-full whitespace-pre-wrap break-words">
-          {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum `}
+          O site contém um banco de modelos de IA, em que é possível acessar as suas informações. Acesse os modelos e descubra os dados que deseja sobre as inteligências artificiais.
         </p>
 
         {/* Search Input */}
@@ -181,7 +185,11 @@ export const ModelosPage: React.FC = () => {
           }
         >
           {Array.from({ length: 8 }).map((_, idx) => (
-            <CardDeModelo key={idx} viewMode={viewMode} />
+            <CardDeModelo
+              key={idx}
+              viewMode={viewMode}
+              onClick={() => onNavigate?.('/modelos/gemini')}
+            />
           ))}
         </div>
       </section>
@@ -199,7 +207,11 @@ export const ModelosPage: React.FC = () => {
           }
         >
           {Array.from({ length: 16 }).map((_, idx) => (
-            <CardDeModelo key={idx} viewMode={viewMode} />
+            <CardDeModelo
+              key={idx}
+              viewMode={viewMode}
+              onClick={() => onNavigate?.('/modelos/gemini')}
+            />
           ))}
         </div>
       </section>

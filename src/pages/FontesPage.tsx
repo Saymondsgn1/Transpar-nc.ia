@@ -76,11 +76,11 @@ export const FontesPage: React.FC = () => {
       {/* Header + Search + Filters */}
       <section className="flex flex-col gap-[24px] items-start w-full">
         <h1 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[28px] lg:text-[length:var(--size-h5)] w-full">
-          Fontes de pesquisa
+          Fonte de pesquisa
         </h1>
 
         <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-p)] w-full whitespace-pre-wrap break-words">
-          {`Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum  Donec tortor. lacus, ex Morbi elit. varius ultrices nisl. amet, tincidunt eu nec tincidunt hendrerit Vestibulum `}
+          Na Transparênc.IA você tem acesso às fontes de dados sobre diversos assuntos que dizem respeito às inteligências artificiais. Contendo artigos científicos e portais sobre tecnologia, é possível encontrar as informações mais precisas sobre as ferramentas.
         </p>
 
         {/* Search Input */}

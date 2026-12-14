@@ -3,14 +3,27 @@ import React from 'react';
 type GrandeAreaCardProps = {
   titulo: string;
   hasImage?: boolean;
+  onClick?: () => void;
 };
 
 export const GrandeAreaCard: React.FC<GrandeAreaCardProps> = ({
   titulo,
   hasImage = false,
+  onClick,
 }) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <div
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
       className="relative flex h-[292px] w-full sm:w-[300.848px] items-end justify-center px-[16px] pt-[180px] pb-[24px] rounded-[32px] shadow-[0px_11.716px_11.716px_0px_var(--elevation-1)] shrink-0 overflow-hidden cursor-pointer transition-transform hover:-translate-y-1"
       data-name="Grande área"
     >

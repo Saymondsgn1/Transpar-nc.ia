@@ -2,12 +2,24 @@ import React from 'react';
 
 type CardDeModeloProps = {
   viewMode?: 'grid' | 'list';
+  onClick?: () => void;
 };
 
-export const CardDeModelo: React.FC<CardDeModeloProps> = ({ viewMode = 'grid' }) => {
+export const CardDeModelo: React.FC<CardDeModeloProps> = ({ viewMode = 'grid', onClick }) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   if (viewMode === 'list') {
     return (
       <article
+        onClick={onClick}
+        onKeyDown={handleKeyDown}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
         className="bg-[var(--card)] flex flex-col sm:flex-row gap-[16px] items-start sm:items-center overflow-hidden px-[16px] py-[20px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full cursor-pointer transition-transform hover:-translate-y-0.5"
         data-name="Card de modelo"
       >
@@ -65,6 +77,10 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({ viewMode = 'grid' })
 
   return (
     <article
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
       className="bg-[var(--card)] flex flex-col gap-[16px] items-center overflow-hidden px-[16px] py-[24px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:w-[303px] shrink-0 cursor-pointer transition-transform hover:-translate-y-1"
       data-name="Card de modelo"
     >

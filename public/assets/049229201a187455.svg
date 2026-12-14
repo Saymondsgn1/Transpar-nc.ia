@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="137.247" height="76.2747" viewBox="0 0 137.247 76.2747" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Ellipse 16">
+<use xlink:href="#stroke0_0_300" fill="#EBEBFF"/>
+<mask id="stroke1_0_300" maskUnits="userSpaceOnUse" x="-0.157312" y="-0.999791" width="138" height="78" fill="black">
+<rect fill="white" x="-0.157312" y="-0.999791" width="138" height="78"/>
+<use xlink:href="#stroke0_0_300"/>
+</mask>
+<path d="M4.23744 36.5324C20.1961 18.9102 41.8091 7.41607 65.3419 4.03621C88.8748 0.656355 112.849 5.60305 133.122 18.0215L105.493 63.1255C95.7332 57.1468 84.1911 54.7653 72.8615 56.3924C61.5319 58.0196 51.1266 63.5533 43.4436 72.0373L4.23744 36.5324Z" stroke-width="6" stroke="#F3F6FF" mask="url(#stroke1_0_300)"/>
+</g>
+<defs>
+<path id="stroke0_0_300" d="M4.23744 36.5324C20.1961 18.9102 41.8091 7.41607 65.3419 4.03621C88.8748 0.656355 112.849 5.60305 133.122 18.0215L105.493 63.1255C95.7332 57.1468 84.1911 54.7653 72.8615 56.3924C61.5319 58.0196 51.1266 63.5533 43.4435 72.0373L4.23744 36.5324Z"/>
+</defs>
+</svg>
