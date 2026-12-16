@@ -89,10 +89,10 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
               {datePrefix} {dataLancamento}
             </p>
             <div
-              className="bg-[rgba(64,95,164,0.14)] flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
+              className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
               data-name="Chip - área"
             >
-              <span className="font-inter font-semibold leading-normal text-[12px] text-[#181072] whitespace-nowrap">
+              <span className="font-inter font-semibold leading-normal text-[12px] text-[var(--cta-40)] whitespace-nowrap">
                 {setor}
               </span>
             </div>
@@ -133,7 +133,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
       onKeyDown={handleKeyDown}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className="bg-[var(--card)] flex flex-col gap-[16px] items-center overflow-hidden px-[16px] py-[24px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:w-[303px] h-[468px] shrink-0 cursor-pointer transition-transform hover:-translate-y-1"
+      className="bg-[var(--card)] flex flex-col gap-[16px] items-center overflow-hidden px-[16px] py-[24px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:w-[303px] h-[504px] shrink-0 cursor-pointer transition-transform hover:-translate-y-1"
       data-name="Card de modelo"
     >
       <div
@@ -160,10 +160,10 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
               {datePrefix} {dataLancamento}
             </p>
             <div
-              className="bg-[rgba(64,95,164,0.14)] flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
+              className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
               data-name="Chip - área"
             >
-              <span className="font-inter font-semibold leading-normal text-[12px] text-[#181072] whitespace-nowrap">
+              <span className="font-inter font-semibold leading-normal text-[12px] text-[var(--cta-40)] whitespace-nowrap">
                 {setor}
               </span>
             </div>
@@ -173,7 +173,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
             {nome}
           </h3>
 
-          <p className="font-inter font-normal leading-[1.35] text-[length:var(--size-small)] text-[#030024] w-full break-words line-clamp-3">
+          <p className="font-inter font-normal leading-[1.35] text-[length:var(--size-small)] text-[#030024] w-full break-words">
             {descricao}
           </p>
         </div>

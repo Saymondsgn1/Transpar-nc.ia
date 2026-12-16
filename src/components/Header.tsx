@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 
 const NAV_ITEMS = [
   { label: 'Home', path: '/' },
-  { label: 'Sobre', path: '/sobre' },
   { label: 'Modelos', path: '/modelos' },
-  { label: 'Dados', path: '/dados' },
   { label: 'Fontes', path: '/fontes' },
+  { label: 'Dados', path: '/dados' },
+  { label: 'Sobre', path: '/sobre' },
 ] as const;
 
 type HeaderProps = {
