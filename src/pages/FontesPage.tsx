@@ -244,7 +244,7 @@ export const FontesPage: React.FC = () => {
         <div
           className={
             viewMode === 'grid'
-              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-center justify-center sm:justify-start w-full'
+              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-stretch justify-center sm:justify-start w-full'
               : 'flex flex-col gap-[20px] w-full'
           }
         >
@@ -278,7 +278,7 @@ export const FontesPage: React.FC = () => {
         <div
           className={
             viewMode === 'grid'
-              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-center justify-center sm:justify-start w-full'
+              ? 'flex flex-wrap gap-[24px] lg:gap-[36px] items-stretch justify-center sm:justify-start w-full'
               : 'flex flex-col gap-[20px] w-full'
           }
         >

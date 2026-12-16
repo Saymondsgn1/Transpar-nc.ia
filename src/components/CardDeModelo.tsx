@@ -18,17 +18,17 @@ type CardDeModeloProps = {
 };
 
 const BADGE_CLASSES: Record<TransparenciaNivel, string> = {
-  'Muito transparente': 'bg-[rgba(35,174,0,0.6)] border-[#197f00] text-white',
-  Transparente: 'bg-[rgba(45,148,118,0.75)] border-[#1e6f56] text-white',
-  'Transparência média': 'bg-[rgba(222,185,50,0.85)] border-[#ab8c19] text-[var(--text-dark)]',
-  'Pouco transparente': 'bg-[rgba(202,60,30,0.75)] border-[#9b2c10] text-white',
+  'Muito transparente': 'bg-[rgba(25,127,0,0.16)] text-[#115900]',
+  Transparente: 'bg-[rgba(15,118,110,0.16)] text-[#0c544e]',
+  'Transparência média': 'bg-[rgba(222,185,50,0.25)] text-[#5c4600]',
+  'Pouco transparente': 'bg-[rgba(202,60,30,0.16)] text-[#8c1d0a]',
 };
 
 const TONE_CLASSES: Record<'green' | 'amber' | 'red' | 'blue', string> = {
-  green: 'bg-[rgba(35,174,0,0.6)] border-[#197f00] text-white',
-  amber: 'bg-[rgba(222,185,50,0.85)] border-[#ab8c19] text-[var(--text-dark)]',
-  red: 'bg-[rgba(202,60,30,0.75)] border-[#9b2c10] text-white',
-  blue: 'bg-[var(--cta-70)] border-[var(--cta-90)] text-white',
+  green: 'bg-[rgba(25,127,0,0.16)] text-[#115900]',
+  amber: 'bg-[rgba(222,185,50,0.25)] text-[#5c4600]',
+  red: 'bg-[rgba(202,60,30,0.16)] text-[#8c1d0a]',
+  blue: 'bg-[rgba(9,0,107,0.14)] text-[#09006b]',
 };
 
 export const CardDeModelo: React.FC<CardDeModeloProps> = ({
@@ -89,10 +89,10 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
               {datePrefix} {dataLancamento}
             </p>
             <div
-              className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
+              className="bg-[rgba(64,95,164,0.14)] flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
               data-name="Chip - área"
             >
-              <span className="font-inter font-semibold leading-normal text-[12px] text-[var(--cta-40)] whitespace-nowrap">
+              <span className="font-inter font-semibold leading-normal text-[12px] text-[#181072] whitespace-nowrap">
                 {setor}
               </span>
             </div>
@@ -107,7 +107,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
           </p>
 
           <div className="flex items-end justify-between w-full pt-1">
-            <div className={`${badgeClass} border border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px]`}>
+            <div className={`${badgeClass} flex items-center justify-center px-[8px] py-[4px] rounded-[8px]`}>
               <span className="font-inter font-semibold leading-normal text-[12px] whitespace-nowrap">
                 {resolvedBadgeText}
               </span>
@@ -133,12 +133,12 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
       onKeyDown={handleKeyDown}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className="bg-[var(--card)] flex flex-col gap-[16px] items-center overflow-hidden px-[16px] py-[24px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:w-[303px] shrink-0 cursor-pointer transition-transform hover:-translate-y-1"
+      className="bg-[var(--card)] flex flex-col gap-[16px] items-center overflow-hidden px-[16px] py-[24px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:w-[303px] h-[468px] shrink-0 cursor-pointer transition-transform hover:-translate-y-1"
       data-name="Card de modelo"
     >
       <div
         className={`h-[237px] relative shrink-0 w-full sm:w-[271px] ${
-          isLogo ? 'bg-white rounded-[8px] flex items-center justify-center p-8 overflow-hidden' : ''
+          isLogo ? 'bg-white rounded-[8px] flex items-center justify-center p-8 overflow-hidden' : 'rounded-[8px] overflow-hidden'
         }`}
       >
         <img
@@ -153,17 +153,17 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
         />
       </div>
 
-      <div className="flex flex-col gap-[16px] items-start relative shrink-0 w-full sm:w-[271px]">
-        <div className="flex flex-col items-start relative shrink-0 w-full">
-          <div className="flex items-start justify-between relative shrink-0 w-full gap-2">
-            <p className="flex-1 font-inter font-semibold h-[21.868px] leading-normal text-[12px] text-[#afafaf]">
+      <div className="flex flex-1 flex-col gap-[12px] items-start justify-between relative w-full sm:w-[271px] min-h-0">
+        <div className="flex flex-col gap-[4px] items-start relative w-full min-h-0">
+          <div className="flex items-center justify-between relative shrink-0 w-full gap-2">
+            <p className="flex-1 font-inter font-semibold leading-normal text-[12px] text-[#afafaf] truncate">
               {datePrefix} {dataLancamento}
             </p>
             <div
-              className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
+              className="bg-[rgba(64,95,164,0.14)] flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
               data-name="Chip - área"
             >
-              <span className="font-inter font-semibold leading-normal text-[12px] text-[var(--cta-40)] whitespace-nowrap">
+              <span className="font-inter font-semibold leading-normal text-[12px] text-[#181072] whitespace-nowrap">
                 {setor}
               </span>
             </div>
@@ -173,13 +173,13 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
             {nome}
           </h3>
 
-          <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-black w-full break-words">
+          <p className="font-inter font-normal leading-[1.35] text-[length:var(--size-small)] text-black w-full break-words line-clamp-3">
             {descricao}
           </p>
         </div>
 
-        <div className="flex items-end justify-between relative shrink-0 w-full">
-          <div className={`${badgeClass} border border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0`}>
+        <div className="flex items-end justify-between relative shrink-0 w-full pt-1">
+          <div className={`${badgeClass} flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0`}>
             <span className="font-inter font-semibold leading-normal text-[12px] whitespace-nowrap">
               {resolvedBadgeText}
             </span>
