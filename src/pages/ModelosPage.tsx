@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CardDeModelo } from '../components/CardDeModelo';
+import { MODELOS_CATALOGO, type ModeloCatalogo } from '../data/modelos';
 
-const FILTER_OPTIONS_1 = ['Todos os setores', 'Saúde', 'Educação', 'Justiça', 'Finanças'];
+const FILTER_OPTIONS_1 = ['Todos os setores', 'Geral', 'Saúde', 'Educação', 'Justiça', 'Finanças'];
 const FILTER_OPTIONS_2 = ['Mais recentes', 'Mais transparentes', 'Ordem alfabética'];
 
 type FiltroProps = {
   label: string;
+  value: string;
   options: string[];
+  onChange: (value: string) => void;
 };
 
-const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
+const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange }) => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(label);
 
   return (
     <div className="relative">
@@ -24,7 +26,7 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
         data-name="Filtro"
       >
         <span className="font-inter font-semibold leading-normal text-[12px] text-black whitespace-nowrap">
-          {selected}
+          {value || label}
         </span>
         <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
           <img
@@ -47,9 +49,9 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
               <button
                 type="button"
                 role="option"
-                aria-selected={selected === opt}
+                aria-selected={value === opt}
                 onClick={() => {
-                  setSelected(opt);
+                  onChange(opt);
                   setOpen(false);
                 }}
                 className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
@@ -64,13 +66,47 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
   );
 };
 
+function sortModelos(list: ModeloCatalogo[], sortBy: string): ModeloCatalogo[] {
+  const copy = [...list];
+  if (sortBy === 'Mais transparentes') {
+    return copy.sort((a, b) => b.transparenciaScore - a.transparenciaScore);
+  }
+  if (sortBy === 'Ordem alfabética') {
+    return copy.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+  return copy.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+}
+
 type ModelosPageProps = {
   onNavigate?: (path: string) => void;
 };
 
 export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedSetor, setSelectedSetor] = useState('');
+  const [selectedSort, setSelectedSort] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const filteredAll = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = MODELOS_CATALOGO.filter((m) => {
+      const matchesSetor =
+        !selectedSetor || selectedSetor === 'Todos os setores' || m.setor === selectedSetor;
+      const matchesQuery =
+        !q ||
+        m.nome.toLowerCase().includes(q) ||
+        m.empresa.toLowerCase().includes(q) ||
+        m.setor.toLowerCase().includes(q) ||
+        m.descricao.toLowerCase().includes(q);
+      return matchesSetor && matchesQuery;
+    });
+    return sortModelos(filtered, selectedSort);
+  }, [searchQuery, selectedSetor, selectedSort]);
+
+  const recentModelos = useMemo(
+    () => filteredAll.filter((m) => m.recente),
+    [filteredAll]
+  );
 
   return (
     <div
@@ -126,8 +162,18 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
               </span>
             </div>
 
-            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_1} />
-            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_2} />
+            <FiltroDropdown
+              label="Setor"
+              value={selectedSetor}
+              options={FILTER_OPTIONS_1}
+              onChange={setSelectedSetor}
+            />
+            <FiltroDropdown
+              label="Ordenar por"
+              value={selectedSort}
+              options={FILTER_OPTIONS_2}
+              onChange={setSelectedSort}
+            />
           </div>
 
           <div className="flex gap-[12px] items-center shrink-0">
@@ -184,11 +230,19 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
               : 'flex flex-col gap-[20px] w-full'
           }
         >
-          {Array.from({ length: 8 }).map((_, idx) => (
+          {recentModelos.map((modelo) => (
             <CardDeModelo
-              key={idx}
+              key={`recent-${modelo.id}`}
               viewMode={viewMode}
-              onClick={() => onNavigate?.('/modelos/gemini')}
+              nome={modelo.nome}
+              dataLancamento={modelo.dataLancamento}
+              setor={modelo.setor}
+              descricao={modelo.descricao}
+              transparencia={modelo.transparencia}
+              imagem={modelo.logo}
+              imagemAlt={modelo.logoAlt}
+              isLogo
+              onClick={() => onNavigate?.(modelo.route)}
             />
           ))}
         </div>
@@ -206,11 +260,19 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
               : 'flex flex-col gap-[20px] w-full'
           }
         >
-          {Array.from({ length: 16 }).map((_, idx) => (
+          {filteredAll.map((modelo) => (
             <CardDeModelo
-              key={idx}
+              key={modelo.id}
               viewMode={viewMode}
-              onClick={() => onNavigate?.('/modelos/gemini')}
+              nome={modelo.nome}
+              dataLancamento={modelo.dataLancamento}
+              setor={modelo.setor}
+              descricao={modelo.descricao}
+              transparencia={modelo.transparencia}
+              imagem={modelo.logo}
+              imagemAlt={modelo.logoAlt}
+              isLogo
+              onClick={() => onNavigate?.(modelo.route)}
             />
           ))}
         </div>

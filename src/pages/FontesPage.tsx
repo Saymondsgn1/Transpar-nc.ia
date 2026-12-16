@@ -1,17 +1,32 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CardDeModelo } from '../components/CardDeModelo';
+import { FONTES_PESQUISA, type FontePesquisa, type TipoFonte } from '../data/fontes';
 
-const FILTER_OPTIONS_1 = ['Todos os temas', 'Transparência', 'Sustentabilidade', 'Governança', 'Dados'];
-const FILTER_OPTIONS_2 = ['Mais recentes', 'Artigos', 'Relatórios', 'Ordem alfabética'];
+const FILTER_OPTIONS_1 = [
+  'Todos os temas',
+  'Transparência',
+  'Sustentabilidade',
+  'Governança',
+  'Dados',
+  'Educação',
+];
+const FILTER_OPTIONS_2 = ['Mais recentes', 'Relatórios', 'Artigos', 'Portais', 'Ordem alfabética'];
+
+const TIPO_BADGE: Record<TipoFonte, { label: string; tone: 'blue' | 'green' | 'amber' }> = {
+  Relatório: { label: 'Relatório oficial', tone: 'blue' },
+  Artigo: { label: 'Artigo científico', tone: 'green' },
+  Portal: { label: 'Portal técnico', tone: 'amber' },
+};
 
 type FiltroProps = {
   label: string;
+  value: string;
   options: string[];
+  onChange: (value: string) => void;
 };
 
-const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
+const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange }) => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(label);
 
   return (
     <div className="relative">
@@ -24,7 +39,7 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
         data-name="Filtro"
       >
         <span className="font-inter font-semibold leading-normal text-[12px] text-black whitespace-nowrap">
-          {selected}
+          {value || label}
         </span>
         <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
           <img
@@ -47,9 +62,9 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
               <button
                 type="button"
                 role="option"
-                aria-selected={selected === opt}
+                aria-selected={value === opt}
                 onClick={() => {
-                  setSelected(opt);
+                  onChange(opt);
                   setOpen(false);
                 }}
                 className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
@@ -64,9 +79,52 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, options }) => {
   );
 };
 
+function applyFontesSortAndType(list: FontePesquisa[], filter2: string): FontePesquisa[] {
+  let result = [...list];
+  if (filter2 === 'Relatórios') {
+    result = result.filter((f) => f.tipo === 'Relatório');
+  } else if (filter2 === 'Artigos') {
+    result = result.filter((f) => f.tipo === 'Artigo');
+  } else if (filter2 === 'Portais') {
+    result = result.filter((f) => f.tipo === 'Portal');
+  }
+
+  if (filter2 === 'Ordem alfabética') {
+    return result.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  }
+  return result.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+}
+
 export const FontesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTema, setSelectedTema] = useState('');
+  const [selectedOrderOrType, setSelectedOrderOrType] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const filteredAll = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = FONTES_PESQUISA.filter((fonte) => {
+      const matchesTema =
+        !selectedTema || selectedTema === 'Todos os temas' || fonte.tema === selectedTema;
+      const matchesQuery =
+        !q ||
+        fonte.titulo.toLowerCase().includes(q) ||
+        fonte.tema.toLowerCase().includes(q) ||
+        fonte.tipo.toLowerCase().includes(q) ||
+        fonte.descricao.toLowerCase().includes(q);
+      return matchesTema && matchesQuery;
+    });
+    return applyFontesSortAndType(filtered, selectedOrderOrType);
+  }, [searchQuery, selectedTema, selectedOrderOrType]);
+
+  const recentFontes = useMemo(
+    () => filteredAll.filter((f) => f.recente),
+    [filteredAll]
+  );
+
+  const openExternal = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div
@@ -122,8 +180,18 @@ export const FontesPage: React.FC = () => {
               </span>
             </div>
 
-            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_1} />
-            <FiltroDropdown label="Lorem ipsum" options={FILTER_OPTIONS_2} />
+            <FiltroDropdown
+              label="Tema"
+              value={selectedTema}
+              options={FILTER_OPTIONS_1}
+              onChange={setSelectedTema}
+            />
+            <FiltroDropdown
+              label="Tipo / Ordem"
+              value={selectedOrderOrType}
+              options={FILTER_OPTIONS_2}
+              onChange={setSelectedOrderOrType}
+            />
           </div>
 
           <div className="flex gap-[12px] items-center shrink-0">
@@ -180,9 +248,25 @@ export const FontesPage: React.FC = () => {
               : 'flex flex-col gap-[20px] w-full'
           }
         >
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <CardDeModelo key={idx} viewMode={viewMode} />
-          ))}
+          {recentFontes.map((fonte) => {
+            const badge = TIPO_BADGE[fonte.tipo];
+            return (
+              <CardDeModelo
+                key={`recent-${fonte.id}`}
+                viewMode={viewMode}
+                nome={fonte.titulo}
+                datePrefix="Publicado em"
+                dataLancamento={fonte.publicadoEm}
+                setor={fonte.tema}
+                descricao={fonte.descricao}
+                badgeLabel={badge.label}
+                badgeTone={badge.tone}
+                imagem={fonte.imagem}
+                imagemAlt={fonte.imagemAlt}
+                onClick={() => openExternal(fonte.url)}
+              />
+            );
+          })}
         </div>
       </section>
 
@@ -198,9 +282,25 @@ export const FontesPage: React.FC = () => {
               : 'flex flex-col gap-[20px] w-full'
           }
         >
-          {Array.from({ length: 16 }).map((_, idx) => (
-            <CardDeModelo key={idx} viewMode={viewMode} />
-          ))}
+          {filteredAll.map((fonte) => {
+            const badge = TIPO_BADGE[fonte.tipo];
+            return (
+              <CardDeModelo
+                key={fonte.id}
+                viewMode={viewMode}
+                nome={fonte.titulo}
+                datePrefix="Publicado em"
+                dataLancamento={fonte.publicadoEm}
+                setor={fonte.tema}
+                descricao={fonte.descricao}
+                badgeLabel={badge.label}
+                badgeTone={badge.tone}
+                imagem={fonte.imagem}
+                imagemAlt={fonte.imagemAlt}
+                onClick={() => openExternal(fonte.url)}
+              />
+            );
+          })}
         </div>
       </section>
     </div>

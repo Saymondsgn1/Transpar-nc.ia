@@ -9,15 +9,20 @@ import { ModeloAbertoPage } from './pages/ModeloAbertoPage';
 import { ModelosPage } from './pages/ModelosPage';
 import { SobrePage } from './pages/SobrePage';
 
+import { MODELOS_DETALHES } from './data/modelosDetalhes';
+
 function normalizePath(pathname: string): string {
   if (pathname === '/sobre' || pathname === '/sobre/') return '/sobre';
   if (pathname === '/dados' || pathname === '/dados/') return '/dados';
   if (pathname === '/modelos' || pathname === '/modelos/') return '/modelos';
-  if (
-    pathname === '/modelo' ||
-    pathname === '/modelo/' ||
-    pathname.startsWith('/modelos/')
-  ) {
+  if (pathname === '/modelo' || pathname === '/modelo/') {
+    return '/modelos/gemini';
+  }
+  if (pathname.startsWith('/modelos/')) {
+    const slug = pathname.replace(/^\/modelos\//, '').replace(/\/+$/, '');
+    if (slug && slug in MODELOS_DETALHES) {
+      return `/modelos/${slug}`;
+    }
     return '/modelos/gemini';
   }
   if (pathname === '/comparar' || pathname === '/comparar/') return '/comparar';
@@ -72,8 +77,12 @@ export function App() {
         {currentPath === '/sobre' && <SobrePage />}
         {currentPath === '/dados' && <DadosGlobaisPage onNavigate={navigate} />}
         {currentPath === '/modelos' && <ModelosPage onNavigate={navigate} />}
-        {currentPath === '/modelos/gemini' && (
-          <ModeloAbertoPage onNavigate={navigate} />
+        {currentPath.startsWith('/modelos/') && (
+          <ModeloAbertoPage
+            key={currentPath}
+            modelId={currentPath.replace('/modelos/', '')}
+            onNavigate={navigate}
+          />
         )}
         {currentPath === '/comparar' && <CompararModelosPage />}
         {currentPath === '/fontes' && <FontesPage />}

@@ -1,38 +1,83 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import type { EChartsCoreOption } from 'echarts/core';
 import { Cta } from '../components/Cta';
-import { GraficoPizza } from '../components/GraficoPizza';
+import { EChart } from '../components/EChart';
+import { GraficoPizza, type GraficoPizzaSlice } from '../components/GraficoPizza';
 import { GrandeNumero } from '../components/GrandeNumero';
+import { MapaDeCalor } from '../components/MapaDeCalor';
 import { StarRating } from '../components/StarRating';
 
-const Y_LABELS = Array.from({ length: 8 }, () => '1 bi');
-const YEARS = ['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
-
-const BAR_HEIGHTS = [
-  224.513, 142.248, 258.789, 164.528, 39.99, 179.382, 277.642, 121.682,
+const DADOS_KPIS = [
+  { numero: 'R$ 195 bi', legenda: 'Custo de operação e manutenção' },
+  { numero: 'R$ 2,2 tri', legenda: 'Custo de hardware e infraestrutura' },
+  { numero: 'R$ 550 mi', legenda: 'Custo de treinamento' },
+  { numero: 'R$ 1,4 tri', legenda: 'Investimento privado global em IA' },
+  { numero: '460 TWh', legenda: 'Consumo elétrico anual de data centers' },
+  { numero: '1,5%', legenda: 'Fatia da eletricidade global (IEA)' },
 ];
 
-const BAR_ICONS = [
-  '/assets/88600c2c740caea5.png',
-  '/assets/9b880e2928bd9808.png',
-  '/assets/88600c2c740caea5.png',
-  '/assets/88600c2c740caea5.png',
-  '/assets/88600c2c740caea5.png',
-  '/assets/88600c2c740caea5.png',
-  '/assets/88600c2c740caea5.png',
-  '/assets/88600c2c740caea5.png',
+const YEARS = ['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+
+const INVESTIMENTO_SERIES = {
+  privado: [320, 480, 760, 690, 810, 1120, 1390, 1620],
+  infra: [210, 310, 460, 580, 790, 1350, 1880, 2200],
+  generativa: [18, 28, 52, 65, 145, 186, 260, 340],
+};
+
+const GRAFICOS_PIZZA_DADOS: { titulo: string; slices: GraficoPizzaSlice[] }[] = [
+  {
+    titulo: 'Emissão de carbono',
+    slices: [
+      { label: 'Energia', percent: 34, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+      { label: 'Indústria', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+      { label: 'Agropecuária', percent: 24, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+      { label: 'Transportes', percent: 15, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+    ],
+  },
+  {
+    titulo: 'Consumo de energia',
+    slices: [
+      { label: 'Indústria', percent: 42, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+      { label: 'Residencial', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+      { label: 'Comercial', percent: 21, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+      { label: 'TI e outros', percent: 10, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+    ],
+  },
+  {
+    titulo: 'Consumo de água',
+    slices: [
+      { label: 'Agricultura', percent: 72, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+      { label: 'Indústria', percent: 16, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+      { label: 'Uso urbano', percent: 12, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+    ],
+  },
+];
+
+const CUSTOS_MODELOS = [
+  { nome: 'Gemini', custoBi: 195, logo: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Google_Gemini_icon_2025.svg' },
+  { nome: 'Copilot', custoBi: 140, logo: 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Microsoft-copilot-2026-seeklogo.svg' },
+  { nome: 'ChatGPT', custoBi: 110, logo: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/ChatGPT-Logo.svg' },
+  { nome: 'Llama 3', custoBi: 58, logo: 'https://upload.wikimedia.org/wikipedia/commons/0/05/Meta_Platforms_Inc._logo_%28cropped%29.svg' },
+  { nome: 'Grok', custoBi: 49, logo: 'https://upload.wikimedia.org/wikipedia/commons/f/f9/Grok-icon.svg' },
+  { nome: 'Claude', custoBi: 42, logo: 'https://upload.wikimedia.org/wikipedia/commons/b/b0/Claude_AI_symbol.svg' },
+  { nome: 'Qwen', custoBi: 31, logo: 'https://upload.wikimedia.org/wikipedia/commons/6/69/Qwen_logo.svg' },
+  { nome: 'Mistral', custoBi: 18, logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Mistral_AI_logo_%282025%E2%80%93%29.svg' },
 ];
 
 const INVESTIMENTOS_BARS = [
-  { value: '7.3 bi', label: 'I.A.', widthPx: 897 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 340 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 711 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 396 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 602 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 78 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 395 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 826 },
-  { value: '7.3 bi', label: 'Educação', widthPx: 269 },
+  { value: '11,5 tri', label: 'Energia limpa', amountTri: 11.5 },
+  { value: '8,2 tri', label: 'Saúde pública', amountTri: 8.2 },
+  { value: '6,6 tri', label: 'Const. civil', amountTri: 6.6 },
+  { value: '5,5 tri', label: 'Educação', amountTri: 5.5 },
+  { value: '4,1 tri', label: 'Automóveis', amountTri: 4.1 },
+  { value: '2,8 tri', label: 'Telecom', amountTri: 2.8 },
+  { value: '2,2 tri', label: 'Infra. de IA', amountTri: 2.2 },
+  { value: '1,4 tri', label: 'I.A. (privado)', amountTri: 1.4 },
+  { value: '490 bi', label: 'Criptoativos', amountTri: 0.49 },
 ];
+
+const MAX_INVESTIMENTO_TRI = 11.5;
 
 const DATA_CENTER_OPTIONS = [
   'Todos os data centers',
@@ -43,63 +88,129 @@ const DATA_CENTER_OPTIONS = [
 ];
 
 const GraficoDeSeta: React.FC = () => {
+  const option = useMemo<EChartsCoreOption>(() => {
+    return {
+      animation: true,
+      animationDuration: 1500,
+      animationEasing: 'cubicOut',
+      grid: {
+        left: 64,
+        right: 18,
+        top: 20,
+        bottom: 34,
+      },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: '#030024',
+        borderColor: '#405fa4',
+        borderWidth: 1,
+        textStyle: {
+          color: '#f3f6ff',
+          fontFamily: 'Inter, sans-serif',
+          fontSize: 13,
+        },
+        valueFormatter: (value: unknown) => `R$ ${String(value)} bi`,
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: YEARS,
+        axisLine: { lineStyle: { color: '#afafaf' } },
+        axisTick: { show: false },
+        axisLabel: {
+          color: '#afafaf',
+          fontFamily: 'Inter, sans-serif',
+          fontWeight: 600,
+          fontSize: 13,
+          margin: 12,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        min: 0,
+        max: 2400,
+        interval: 600,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: {
+          lineStyle: { color: 'rgba(175, 175, 175, 0.45)', type: 'dashed' },
+        },
+        axisLabel: {
+          color: '#afafaf',
+          fontFamily: 'Inter, sans-serif',
+          fontWeight: 600,
+          fontSize: 12,
+          formatter: (val: number) =>
+            val === 0
+              ? '0'
+              : val >= 1000
+                ? `${(val / 1000).toFixed(1).replace('.', ',')} tri`
+                : `${val} bi`,
+        },
+      },
+      series: [
+        {
+          name: 'Infraestrutura e chips',
+          type: 'line',
+          smooth: 0.25,
+          symbol: 'circle',
+          symbolSize: 7,
+          lineStyle: { color: '#ca7a1e', width: 3 },
+          itemStyle: { color: '#ca7a1e' },
+          data: INVESTIMENTO_SERIES.infra,
+        },
+        {
+          name: 'Investimento privado',
+          type: 'line',
+          smooth: 0.25,
+          symbol: 'circle',
+          symbolSize: 7,
+          lineStyle: { color: '#171874', width: 3 },
+          itemStyle: { color: '#171874' },
+          data: INVESTIMENTO_SERIES.privado,
+        },
+        {
+          name: 'IA generativa',
+          type: 'line',
+          smooth: 0.25,
+          symbol: 'circle',
+          symbolSize: 7,
+          lineStyle: { color: '#deb932', width: 3 },
+          itemStyle: { color: '#deb932' },
+          data: INVESTIMENTO_SERIES.generativa,
+        },
+      ],
+    };
+  }, []);
+
   return (
     <div className="w-full overflow-x-auto pb-2" data-name="Gráfico de seta">
-      <div className="flex flex-col gap-[18.281px] items-start w-[545px]">
+      <div className="flex flex-col gap-[18.281px] items-start w-full min-w-[480px] max-w-[545px]">
         <div className="h-[315.346px] relative shrink-0 w-full">
-          <div className="absolute h-[277.927px] left-[30.56px] top-[10.57px] w-[501.197px]">
-            <div className="absolute inset-[-0.16%_0]">
-              <img alt="" src="/assets/77bf8aeba20acd07.svg" className="block max-w-none size-full" />
-            </div>
-          </div>
-          <div className="absolute h-[281.355px] left-[31.42px] top-[7.43px] w-[507.296px]">
-            <div className="absolute inset-[-0.71%_-0.39%]">
-              <img alt="" src="/assets/c57d27cdbc3c2b7c.svg" className="block max-w-none size-full" />
-            </div>
-          </div>
-          <div className="absolute h-[189.379px] left-[31.42px] top-[99.4px] w-[506.439px]">
-            <div className="absolute inset-[-1.28%_-0.39%_-1.06%_-0.39%]">
-              <img alt="" src="/assets/d10f8d595ed8b344.svg" className="block max-w-none size-full" />
-            </div>
-          </div>
-          <div className="absolute h-[243.65px] left-[31.42px] top-[45.13px] w-[500.726px]">
-            <div className="absolute inset-[-0.86%_-0.4%_-0.82%_-0.4%]">
-              <img alt="" src="/assets/fe0979c2c07922ee.svg" className="block max-w-none size-full" />
-            </div>
-          </div>
-
-          <div className="absolute flex flex-col font-inter font-semibold gap-[18.281px] items-start leading-normal left-0 text-[14.179px] text-[#afafaf] text-center top-0 w-[28.358px]">
-            {Y_LABELS.map((label, idx) => (
-              <p key={idx} className="w-full">
-                {label}
-              </p>
-            ))}
-          </div>
-
-          <div className="absolute flex font-inter font-semibold gap-[26.585px] items-center leading-normal left-[75.98px] text-[14.179px] text-[#afafaf] text-center top-[298.21px] whitespace-nowrap">
-            {YEARS.map((yr) => (
-              <p key={yr}>{yr}</p>
-            ))}
-          </div>
+          <EChart
+            option={option}
+            className="size-full"
+            ariaLabel="Gráfico de evolução de investimentos totais em IA (2019–2026)"
+          />
         </div>
 
-        <div className="flex items-center justify-between w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
           <div className="flex gap-[5.713px] items-center justify-center">
-            <div className="bg-[var(--cta-60)] shrink-0 size-[18.657px]" />
+            <div className="bg-[var(--cta-60)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              Lorem ipsum
+              Investimento privado
             </p>
           </div>
           <div className="flex gap-[5.713px] items-center justify-center">
-            <div className="bg-[var(--orange-60)] shrink-0 size-[18.657px]" />
+            <div className="bg-[var(--orange-60)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              Lorem ipsum
+              Infraestrutura e chips
             </p>
           </div>
           <div className="flex gap-[5.713px] items-center justify-center">
-            <div className="bg-[var(--yellow-20)] shrink-0 size-[18.657px]" />
+            <div className="bg-[var(--yellow-20)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              Lorem ipsum
+              IA generativa
             </p>
           </div>
         </div>
@@ -109,42 +220,124 @@ const GraficoDeSeta: React.FC = () => {
 };
 
 const GraficoDeBarra: React.FC = () => {
+  const option = useMemo<EChartsCoreOption>(() => {
+    return {
+      animation: true,
+      animationDuration: 1400,
+      animationEasing: 'cubicOut',
+      grid: {
+        left: 56,
+        right: 12,
+        top: 24,
+        bottom: 30,
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(9, 0, 107, 0.06)' } },
+        backgroundColor: '#030024',
+        borderColor: '#405fa4',
+        borderWidth: 1,
+        textStyle: {
+          color: '#f3f6ff',
+          fontFamily: 'Inter, sans-serif',
+          fontSize: 13,
+          fontWeight: 600,
+        },
+        formatter: (params: unknown) => {
+          const list = Array.isArray(params) ? params : [params];
+          const first = list[0] as { name?: string; value?: number } | undefined;
+          return `${first?.name ?? ''}: <b>R$ ${first?.value ?? 0} bi/ano</b>`;
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: CUSTOS_MODELOS.map((m) => m.nome),
+        axisLine: { lineStyle: { color: '#afafaf' } },
+        axisTick: { show: false },
+        axisLabel: {
+          color: '#afafaf',
+          fontFamily: 'Inter, sans-serif',
+          fontWeight: 600,
+          fontSize: 11,
+          margin: 10,
+          interval: 0,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        min: 0,
+        max: 220,
+        interval: 55,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        // Grid lines stay behind bars (z: 1 < series z: 3)
+        splitLine: {
+          lineStyle: { color: 'rgba(175, 175, 175, 0.45)', type: 'dashed' },
+        },
+        axisLabel: {
+          color: '#afafaf',
+          fontFamily: 'Inter, sans-serif',
+          fontWeight: 600,
+          fontSize: 12,
+          formatter: (val: number) => (val === 0 ? '0' : `${val} bi`),
+        },
+      },
+      series: [
+        {
+          type: 'bar',
+          barWidth: 32,
+          z: 3,
+          data: CUSTOS_MODELOS.map((m) => m.custoBi),
+          itemStyle: {
+            color: '#09006b',
+            borderRadius: [4, 4, 0, 0],
+          },
+          emphasis: {
+            itemStyle: {
+              color: '#405fa4',
+              shadowBlur: 10,
+              shadowColor: 'rgba(9, 0, 107, 0.25)',
+            },
+          },
+          label: {
+            show: true,
+            position: 'top',
+            distance: 5,
+            color: '#030024',
+            fontFamily: 'Inter, sans-serif',
+            fontWeight: 600,
+            fontSize: 11,
+            formatter: '{c} bi',
+          },
+          animationDelay: (idx: number) => 140 + idx * 90,
+        },
+      ],
+    };
+  }, []);
+
   return (
     <div className="w-full overflow-x-auto pb-2" data-name="Gráfico de barra">
-      <div className="h-[342px] relative w-[555px]">
-        <div className="flex gap-[26.85px] h-[277.642px] items-end justify-center left-[65.48px] top-[9.46px] absolute">
-          {BAR_HEIGHTS.map((h, idx) => (
+      <div className="w-full min-w-[480px] max-w-[555px] flex flex-col gap-2">
+        <div className="h-[296px] w-full">
+          <EChart
+            option={option}
+            className="size-full"
+            ariaLabel="Gráfico de barras de gasto estimado em reais das soluções com mais usuários"
+          />
+        </div>
+
+        <div className="grid grid-cols-8 pl-[56px] pr-[12px] items-center justify-items-center">
+          {CUSTOS_MODELOS.map((item) => (
             <div
-              key={idx}
-              style={{ height: `${h}px` }}
-              className="bg-[var(--cta-70)] shrink-0 w-[34.848px]"
-            />
-          ))}
-        </div>
-
-        <div className="absolute h-[277.927px] left-[40.06px] top-[10.17px] w-[511.14px]">
-          <div className="absolute inset-[-0.36%_-0.2%]">
-            <img alt="" src="/assets/bdd2d23096a02cc8.svg" className="block max-w-none size-full" />
-          </div>
-        </div>
-
-        <div className="absolute flex flex-col font-inter font-semibold gap-[16px] items-end justify-center leading-normal left-0 text-[length:var(--size-small)] text-[#afafaf] text-right top-[-2px] w-[34px]">
-          {Y_LABELS.map((label, idx) => (
-            <p key={idx} className="w-full">
-              {label}
-            </p>
-          ))}
-        </div>
-
-        <div className="absolute flex gap-[17.138px] items-center left-[60.34px] top-[297.81px]">
-          {BAR_ICONS.map((iconSrc, idx) => (
-            <div key={idx} className="relative shrink-0 size-[44.56px]">
+              key={item.nome}
+              title={item.nome}
+              className="size-[42px] rounded-[10px] bg-white p-1.5 shadow-xs flex items-center justify-center shrink-0"
+            >
               <img
-                alt=""
-                src={iconSrc}
-                width={45}
-                height={45}
-                className="block size-[44.56px]"
+                alt={`Logotipo ${item.nome}`}
+                src={item.logo}
+                loading="lazy"
+                className="max-h-full max-w-full object-contain block"
               />
             </div>
           ))}
@@ -160,7 +353,7 @@ type DadosGlobaisPageProps = {
 
 export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('Lorem ipsum');
+  const [selectedFilter, setSelectedFilter] = useState(DATA_CENTER_OPTIONS[0]);
 
   return (
     <div className="flex flex-col w-full" data-name="Dados globais">
@@ -177,12 +370,12 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[24px] lg:gap-[40px] w-full">
-            {Array.from({ length: 6 }).map((_, idx) => (
+            {DADOS_KPIS.map((kpi) => (
               <GrandeNumero
-                key={idx}
+                key={kpi.legenda}
                 labelFirst
-                numero="R$ 00000"
-                legenda="Custo de operação e manutenção"
+                numero={kpi.numero}
+                legenda={kpi.legenda}
                 className="w-full"
               />
             ))}
@@ -234,12 +427,12 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-[24px] lg:gap-[40px] w-full justify-items-center">
-            {Array.from({ length: 3 }).map((_, idx) => (
+            {GRAFICOS_PIZZA_DADOS.map((grafico) => (
               <div
-                key={idx}
+                key={grafico.titulo}
                 className="bg-[var(--card)] drop-shadow-[0px_8.802px_4.401px_var(--elevation-1)] flex min-h-[428px] items-center justify-center p-[21.126px] rounded-[28.168px] w-full max-w-[409px]"
               >
-                <GraficoPizza titulo="Consumo de água" />
+                <GraficoPizza titulo={grafico.titulo} slices={grafico.slices} />
               </div>
             ))}
           </div>
@@ -339,49 +532,53 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
             </div>
           </div>
 
-          <div className="w-full max-w-[1009.115px] aspect-[1009/665] relative">
-            <img
-              alt="Mapa de calor de data centers"
-              src="/assets/8543771a991497e7.svg"
-              className="block size-full object-contain"
-            />
-          </div>
+          <MapaDeCalor selectedRegion={selectedFilter} />
         </section>
 
         {/* Investimentos globais */}
         <section className="flex flex-col gap-[48px] items-start w-full">
           <div className="flex flex-col gap-[12px] items-start leading-normal text-[var(--text-dark)] w-full">
             <h2 className="font-inter font-bold text-[length:var(--size-h6)] w-full">
-              Investimentos globais
+              Investimentos globais (em reais/ano)
             </h2>
             <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-              As empresas de IAs realizam altos investimentos sobre suas tecnologias, desde seu funcionamento até seus impactos. Por meio dos gráficos é possível comparar os seus gastos para operação das inteligências artificiais e suas contribuições para reduzir os seus consumos ambientais e efeitos sociais.
+              As empresas de IAs realizam altos investimentos sobre suas tecnologias, desde seu funcionamento até seus impactos. Por meio dos gráficos é possível comparar os investimentos em inteligência artificial com outros grandes setores globais.
             </p>
           </div>
 
           <div className="flex flex-col gap-[18px] items-start w-full">
-            {INVESTIMENTOS_BARS.map((bar, idx) => (
-              <div
-                key={idx}
-                className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-[40px] items-center w-full"
-              >
-                <div className="flex gap-[18px] h-[39px] items-center shrink-0">
-                  <div className="bg-[var(--cta-70)] h-full rounded-[8px] shrink-0 w-[23px]" />
-                  <p className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[22px] lg:text-[length:var(--size-h5)] whitespace-nowrap">
-                    {bar.value}
+            {INVESTIMENTOS_BARS.map((bar, idx) => {
+              const pct = Math.max(4, (bar.amountTri / MAX_INVESTIMENTO_TRI) * 100);
+              return (
+                <div
+                  key={bar.label}
+                  className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-[40px] items-center w-full"
+                >
+                  <div className="flex gap-[18px] h-[39px] items-center shrink-0 w-[160px] sm:w-[190px]">
+                    <div className="bg-[var(--cta-70)] h-full rounded-[8px] shrink-0 w-[23px]" />
+                    <p className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[22px] lg:text-[length:var(--size-h5)] whitespace-nowrap">
+                      {bar.value}
+                    </p>
+                  </div>
+                  <p className="font-inter font-medium leading-normal text-[var(--text-dark)] text-[22px] lg:text-[length:var(--size-h5)] w-[160px] sm:w-[220px] shrink-0 whitespace-nowrap">
+                    {bar.label}
                   </p>
+                  <div className="flex-1 min-w-[120px]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${pct}%` }}
+                      viewport={{ once: true, amount: 0.4 }}
+                      transition={{
+                        duration: 0.9,
+                        delay: idx * 0.07,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="bg-[var(--cta-70)] h-[39px]"
+                    />
+                  </div>
                 </div>
-                <p className="font-inter font-medium leading-normal text-[var(--text-dark)] text-[22px] lg:text-[length:var(--size-h5)] w-[140px] sm:w-[220px] shrink-0">
-                  {bar.label}
-                </p>
-                <div className="flex-1 min-w-[120px]">
-                  <div
-                    style={{ width: `${(bar.widthPx / 897) * 100}%`, maxWidth: `${bar.widthPx}px` }}
-                    className="bg-[var(--cta-70)] h-[39px]"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>
