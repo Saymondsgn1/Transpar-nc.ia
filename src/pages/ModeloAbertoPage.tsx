@@ -12,6 +12,8 @@ import {
   type OdsItem,
   type PromptBarDatum,
 } from '../data/modelosDetalhes';
+import { useLanguage } from '../i18n/LanguageContext';
+import { localizeModeloDetalhe } from '../i18n/dataTranslations';
 
 type ModeloAbertoPageProps = {
   modelId?: string;
@@ -84,10 +86,13 @@ const AREA_ICONS: Record<AreaKey, React.ReactNode> = {
 };
 
 const CountryFlag: React.FC<{ code: CountryCode; pais: string }> = ({ code, pais }) => {
+  const { t } = useLanguage();
+  const flagLabel = t.modeloAberto.flagAlt(pais);
+
   if (code === 'BR') {
     return (
       <img
-        alt={`Bandeira de ${pais}`}
+        alt={flagLabel}
         src="/assets/602b9911f9b0e71e.svg"
         width={30}
         height={30}
@@ -98,7 +103,7 @@ const CountryFlag: React.FC<{ code: CountryCode; pais: string }> = ({ code, pais
 
   if (code === 'FR') {
     return (
-      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={`Bandeira da ${pais}`}>
+      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={flagLabel}>
         <clipPath id="flag-fr"><circle cx="15" cy="15" r="15" /></clipPath>
         <g clipPath="url(#flag-fr)">
           <rect x="0" y="0" width="10" height="30" fill="#002395" />
@@ -112,7 +117,7 @@ const CountryFlag: React.FC<{ code: CountryCode; pais: string }> = ({ code, pais
 
   if (code === 'CN') {
     return (
-      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={`Bandeira da ${pais}`}>
+      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={flagLabel}>
         <circle cx="15" cy="15" r="15" fill="#DE2910" />
         <polygon points="10,7 11.4,11.2 15.8,11.2 12.2,13.7 13.6,17.8 10,15.2 6.4,17.8 7.8,13.7 4.2,11.2 8.6,11.2" fill="#FFDE00" />
       </svg>
@@ -121,7 +126,7 @@ const CountryFlag: React.FC<{ code: CountryCode; pais: string }> = ({ code, pais
 
   if (code === 'CA') {
     return (
-      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={`Bandeira do ${pais}`}>
+      <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={flagLabel}>
         <clipPath id="flag-ca"><circle cx="15" cy="15" r="15" /></clipPath>
         <g clipPath="url(#flag-ca)">
           <rect x="0" y="0" width="8" height="30" fill="#D80621" />
@@ -135,7 +140,7 @@ const CountryFlag: React.FC<{ code: CountryCode; pais: string }> = ({ code, pais
   }
 
   return (
-    <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={`Bandeira dos ${pais}`}>
+    <svg viewBox="0 0 30 30" width="30" height="30" className="size-[30px] shrink-0 block rounded-full" role="img" aria-label={flagLabel}>
       <clipPath id="flag-us"><circle cx="15" cy="15" r="15" /></clipPath>
       <g clipPath="url(#flag-us)">
         <rect width="30" height="30" fill="#FFFFFF" />
@@ -294,6 +299,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
   yLabels,
   bars,
 }) => {
+  const { t } = useLanguage();
   const option = useMemo<EChartsCoreOption>(() => {
     const maxVal = parseMetricNumber(yLabels[0]) ?? 10;
     const unit = extractMetricUnit(yLabels[0] ?? '');
@@ -302,7 +308,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
       const numeric = parseMetricNumber(bar.value);
       return {
         value: bar.heightPx !== undefined && numeric !== null ? numeric : null,
-        rawLabel: bar.value ?? 'Não declarado',
+        rawLabel: bar.value ?? t.modeloAberto.notDeclared,
       };
     });
 
@@ -310,7 +316,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
       .map((bar, idx) =>
         bar.heightPx === undefined
           ? {
-              name: 'Dado não declarado',
+              name: t.modeloAberto.dataNotDeclared,
               coord: [idx, maxVal * 0.08],
               symbol: 'image:///assets/73825edaaab3aaf8.svg',
               symbolSize: [30, 30],
@@ -345,7 +351,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
           const list = Array.isArray(params) ? params : [params];
           const first = list[0] as { name?: string; data?: { rawLabel?: string } } | undefined;
           const year = first?.name ?? '';
-          const label = first?.data?.rawLabel ?? 'Não declarado';
+          const label = first?.data?.rawLabel ?? t.modeloAberto.notDeclared;
           return `${year}: <b>${label}</b>`;
         },
       },
@@ -425,13 +431,13 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
             data: missingMarks,
             tooltip: {
               trigger: 'item',
-              formatter: 'Dado não declarado',
+              formatter: t.modeloAberto.dataNotDeclared,
             },
           },
         },
       ],
     };
-  }, [bars, yLabels]);
+  }, [bars, t.modeloAberto.dataNotDeclared, t.modeloAberto.notDeclared, yLabels]);
 
   return (
     <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[10px] min-h-[460px] items-center justify-center p-5 sm:p-[24px] rounded-[32px] w-full">
@@ -446,7 +452,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
           <EChart
             option={option}
             className="size-full"
-            ariaLabel={`Gráfico de barras: ${title}`}
+            ariaLabel={t.modeloAberto.barChartAria(title)}
           />
         </div>
       </div>
@@ -465,6 +471,7 @@ const CategoryBarChartCard: React.FC<CategoryBarChartCardProps> = ({
   yLabels,
   bars,
 }) => {
+  const { t } = useLanguage();
   const option = useMemo<EChartsCoreOption>(() => {
     const maxVal = parseMetricNumber(yLabels[0]) ?? 100;
     const unit = extractMetricUnit(yLabels[0] ?? '%');
@@ -579,7 +586,7 @@ const CategoryBarChartCard: React.FC<CategoryBarChartCardProps> = ({
           <EChart
             option={option}
             className="size-full"
-            ariaLabel={`Gráfico de barras: ${title}`}
+            ariaLabel={t.modeloAberto.barChartAria(title)}
           />
         </div>
       </div>
@@ -608,7 +615,11 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
   modelId = 'gemini',
   onNavigate,
 }) => {
-  const modelo = getModeloDetalhe(modelId);
+  const { locale, t } = useLanguage();
+  const modelo = useMemo(
+    () => localizeModeloDetalhe(getModeloDetalhe(modelId), locale),
+    [modelId, locale]
+  );
   const progressPercent = Math.min(
     100,
     Math.max(0, (modelo.metricasDeclaradas / modelo.metricasTotal) * 100)
@@ -671,7 +682,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[8px] items-start md:items-end justify-center">
             <div className="flex gap-[13px] items-center text-[length:var(--size-small)] whitespace-nowrap">
               <span className="font-inter font-normal text-[#afafaf]">
-                Data de lançamento:
+                {t.modeloAberto.launchDate}
               </span>
               <span className="font-inter font-bold text-[var(--text-dark)]">
                 {modelo.dataLancamento}
@@ -679,7 +690,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
             </div>
             <div className="flex gap-[12px] items-center">
               <span className="font-inter font-normal text-[#afafaf] text-[length:var(--size-small)] whitespace-nowrap">
-                País de origem:
+                {t.modeloAberto.countryOfOrigin}
               </span>
               <div className="flex gap-[8px] items-center">
                 <span className="font-inter font-bold text-[var(--text-dark)] text-[length:var(--size-small)] whitespace-nowrap">
@@ -697,7 +708,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           </p>
           <Cta
             propriedade1="Preenchido (escuro)"
-            texto="Comparar este modelo"
+            texto={t.modeloAberto.compareThisModel}
             className="[&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
             onClick={() => onNavigate(`/comparar?modelo=${modelo.id}`)}
           />
@@ -706,9 +717,9 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
 
       {/* 3 KPIs */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-[24px] lg:gap-[40px] w-full">
-        {modelo.kpis.map((kpi) => (
+        {modelo.kpis.map((kpi, idx) => (
           <GrandeNumero
-            key={kpi.legenda}
+            key={idx}
             labelFirst
             legenda={kpi.legenda}
             numero={kpi.numero}
@@ -721,7 +732,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
       <section className="flex flex-col gap-[32px] items-start w-full">
         <div className="flex flex-col gap-[12px] items-start w-full" data-name="Barra de progresso">
           <p className="font-inter font-semibold leading-normal text-[length:var(--size-small)] text-[var(--text-dark)]">
-            <span>Este modelo é: </span>
+            <span>{t.modeloAberto.thisModelIs}</span>
             <span className={modelo.transparenciaCorClass}>{modelo.transparenciaTexto}</span>
           </p>
           <div
@@ -729,7 +740,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
             aria-valuenow={modelo.metricasDeclaradas}
             aria-valuemin={0}
             aria-valuemax={modelo.metricasTotal}
-            aria-label={`${modelo.metricasDeclaradas} de ${modelo.metricasTotal} métricas declaradas`}
+            aria-label={t.modeloAberto.metricsOf(modelo.metricasDeclaradas, modelo.metricasTotal)}
             className="h-[16px] w-full relative overflow-hidden rounded-full bg-[#afafaf]/40"
           >
             <div
@@ -739,14 +750,14 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           </div>
           <div className="flex items-center justify-end w-full">
             <span className="font-inter font-semibold text-[12px] text-[var(--text-dark)]">
-              {modelo.metricasDeclaradas}/{modelo.metricasTotal} métricas
+              {t.modeloAberto.metricsCount(modelo.metricasDeclaradas, modelo.metricasTotal)}
             </span>
           </div>
         </div>
 
         <div className="flex flex-col gap-[16px] items-end w-full">
           <p className="font-inter font-normal leading-normal text-[#afafaf] text-[16px] lg:text-[length:var(--size-p)] text-left sm:text-right w-full">
-            Critério é dado como declarado somente caso existam dados do ano anterior ao atual
+            {t.modeloAberto.criteriaFootnote}
           </p>
 
           <div className="relative w-full">
@@ -755,19 +766,19 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
                 <thead>
                   <tr className="bg-[var(--cta-10)]">
                     <th className="w-1/3 py-[16px] px-4 font-inter font-bold text-[22px] lg:text-[length:var(--size-h5)] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
-                      Critério
+                      {t.modeloAberto.colCriterion}
                     </th>
                     <th className="w-1/3 py-[16px] px-4 font-inter font-bold text-[22px] lg:text-[length:var(--size-h5)] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
-                      Declarado?
+                      {t.modeloAberto.colDeclared}
                     </th>
                     <th className="w-1/3 py-[16px] px-4 font-inter font-bold text-[22px] lg:text-[length:var(--size-h5)] text-[var(--text-dark)] text-center align-middle">
-                      Ano das declarações
+                      {t.modeloAberto.colYears}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleCriterios.map((row) => (
-                    <tr key={row.criterio} className="border-t border-[#afafaf]/40">
+                  {visibleCriterios.map((row, idx) => (
+                    <tr key={idx} className="border-t border-[#afafaf]/40">
                       <td className="py-[22px] px-4 font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
                         {row.criterio}
                       </td>
@@ -801,8 +812,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
               >
                 <span>
                   {showAllMetrics
-                    ? 'Ver menos'
-                    : `Ver mais (${modelo.criterios.length - 5} métricas)`}
+                    ? t.modeloAberto.showLess
+                    : t.modeloAberto.showMore(modelo.criterios.length - 5)}
                 </span>
                 <img
                   alt=""
@@ -822,7 +833,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
       {/* Seção: Ver dados do modelo voltados a */}
       <section className="flex flex-col gap-[40px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[28px] lg:text-[length:var(--size-h4)] text-[var(--text-dark)]">
-          Ver dados do modelo voltados a:
+          {t.modeloAberto.viewDataSectionTitle}
         </h2>
 
         <div className="flex flex-col gap-[32px] items-start w-full">
@@ -830,12 +841,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="ambiental"
-              title="Impacto ambiental e sustentabilidade"
-              chips={[
-                'Emissão de CO2 por prompt',
-                'Consumo elétrico por prompt',
-                'Consumo hídrico por prompt',
-              ]}
+              title={t.modeloAberto.areas.ambiental.title}
+              chips={t.modeloAberto.areas.ambiental.chips}
               isOpen={openAreas.ambiental}
               onToggle={() => toggleArea('ambiental')}
               hasTopBorder={false}
@@ -843,9 +850,9 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
 
             {openAreas.ambiental && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full">
-                {modelo.ambiental.promptCharts.map((chart) => (
+                {modelo.ambiental.promptCharts.map((chart, cIdx) => (
                   <PromptBarChartCard
-                    key={chart.title}
+                    key={cIdx}
                     title={chart.title}
                     yLabels={chart.yLabels}
                     bars={chart.bars}
@@ -861,8 +868,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="acesso"
-              title="Acesso e distribuição"
-              chips={['Gratuidade', 'Funcionalidade', 'Planos']}
+              title={t.modeloAberto.areas.acesso.title}
+              chips={t.modeloAberto.areas.acesso.chips}
               isOpen={openAreas.acesso}
               onToggle={() => toggleArea('acesso')}
             />
@@ -887,8 +894,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="recursos"
-              title="Recursos e infraestrutura"
-              chips={['Energia limpa', 'Data centers', 'Reposição hídrica']}
+              title={t.modeloAberto.areas.recursos.title}
+              chips={t.modeloAberto.areas.recursos.chips}
               isOpen={openAreas.recursos}
               onToggle={() => toggleArea('recursos')}
             />
@@ -915,12 +922,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="dados"
-              title="Dados e propriedade intelectual"
-              chips={[
-                'Treinamento ético?',
-                'Utiliza webscraping?',
-                'Utiliza suas conversas no treinamento?',
-              ]}
+              title={t.modeloAberto.areas.dados.title}
+              chips={t.modeloAberto.areas.dados.chips}
               isOpen={openAreas.dados}
               onToggle={() => toggleArea('dados')}
             />
@@ -945,8 +948,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="resultados"
-              title="Resultados e desempenho"
-              chips={['Precisão', 'Alucinações', 'Mercado de trabalho']}
+              title={t.modeloAberto.areas.resultados.title}
+              chips={t.modeloAberto.areas.resultados.chips}
               isOpen={openAreas.resultados}
               onToggle={() => toggleArea('resultados')}
             />
@@ -973,8 +976,8 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="desenvolvimento"
-              title="Desenvolvimento e funcionamento"
-              chips={['Multimodalidade', 'Janela de contexto', 'Multi-agentes']}
+              title={t.modeloAberto.areas.desenvolvimento.title}
+              chips={t.modeloAberto.areas.desenvolvimento.chips}
               isOpen={openAreas.desenvolvimento}
               onToggle={() => toggleArea('desenvolvimento')}
             />
@@ -999,7 +1002,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
           <div className="flex flex-col gap-[32px] w-full">
             <AccordionHeader
               areaKey="ods"
-              title="ODS que se alinha"
+              title={t.modeloAberto.areas.ods.title}
               chips={modelo.ods.chips}
               isOpen={openAreas.ods}
               onToggle={() => toggleArea('ods')}

@@ -5,17 +5,9 @@ import { Cta } from '../components/Cta';
 import { EChart } from '../components/EChart';
 import { GraficoPizza, type GraficoPizzaSlice } from '../components/GraficoPizza';
 import { GrandeNumero } from '../components/GrandeNumero';
-import { MapaDeCalor } from '../components/MapaDeCalor';
+import { MapaDeCalor, type RegiaoKey } from '../components/MapaDeCalor';
 import { StarRating } from '../components/StarRating';
-
-const DADOS_KPIS = [
-  { numero: 'R$ 195 bi', legenda: 'Custo de operação e manutenção' },
-  { numero: 'R$ 2,2 tri', legenda: 'Custo de hardware e infraestrutura' },
-  { numero: 'R$ 550 mi', legenda: 'Custo de treinamento' },
-  { numero: 'R$ 1,4 tri', legenda: 'Investimento privado global em IA' },
-  { numero: '460 TWh', legenda: 'Consumo elétrico anual de data centers' },
-  { numero: '1,5%', legenda: 'Fatia da eletricidade global (IEA)' },
-];
+import { useLanguage } from '../i18n/LanguageContext';
 
 const YEARS = ['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
 
@@ -25,33 +17,24 @@ const INVESTIMENTO_SERIES = {
   generativa: [18, 28, 52, 65, 145, 186, 260, 340],
 };
 
-const GRAFICOS_PIZZA_DADOS: { titulo: string; slices: GraficoPizzaSlice[] }[] = [
-  {
-    titulo: 'Emissão de carbono',
-    slices: [
-      { label: 'Energia', percent: 34, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Indústria', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Agropecuária', percent: 24, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-      { label: 'Transportes', percent: 15, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
-    ],
-  },
-  {
-    titulo: 'Consumo de energia',
-    slices: [
-      { label: 'Indústria', percent: 42, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Residencial', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Comercial', percent: 21, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-      { label: 'TI e outros', percent: 10, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
-    ],
-  },
-  {
-    titulo: 'Consumo de água',
-    slices: [
-      { label: 'Agricultura', percent: 72, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Indústria', percent: 16, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Uso urbano', percent: 12, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-    ],
-  },
+const DONUT_META: { percent: number; color: string; legendBgClass: string; darkText?: boolean }[][] = [
+  [
+    { percent: 34, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 24, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+    { percent: 15, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+  ],
+  [
+    { percent: 42, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 21, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+    { percent: 10, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+  ],
+  [
+    { percent: 72, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 16, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 12, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+  ],
 ];
 
 const CUSTOS_MODELOS = [
@@ -65,29 +48,14 @@ const CUSTOS_MODELOS = [
   { nome: 'Mistral', custoBi: 18, logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Mistral_AI_logo_%282025%E2%80%93%29.svg' },
 ];
 
-const INVESTIMENTOS_BARS = [
-  { value: '11,5 tri', label: 'Energia limpa', amountTri: 11.5 },
-  { value: '8,2 tri', label: 'Saúde pública', amountTri: 8.2 },
-  { value: '6,6 tri', label: 'Const. civil', amountTri: 6.6 },
-  { value: '5,5 tri', label: 'Educação', amountTri: 5.5 },
-  { value: '4,1 tri', label: 'Automóveis', amountTri: 4.1 },
-  { value: '2,8 tri', label: 'Telecom', amountTri: 2.8 },
-  { value: '2,2 tri', label: 'Infra. de IA', amountTri: 2.2 },
-  { value: '1,4 tri', label: 'I.A. (privado)', amountTri: 1.4 },
-  { value: '490 bi', label: 'Criptoativos', amountTri: 0.49 },
-];
-
+const INVESTIMENTOS_AMOUNTS_TRI = [11.5, 8.2, 6.6, 5.5, 4.1, 2.8, 2.2, 1.4, 0.49];
 const MAX_INVESTIMENTO_TRI = 11.5;
 
-const DATA_CENTER_OPTIONS = [
-  'Todos os data centers',
-  'América do Norte',
-  'Europa',
-  'Ásia-Pacífico',
-  'América Latina',
-];
+const REGION_KEYS: RegiaoKey[] = ['all', 'na', 'eu', 'apac', 'latam'];
 
 const GraficoDeSeta: React.FC = () => {
+  const { t } = useLanguage();
+
   const option = useMemo<EChartsCoreOption>(() => {
     return {
       animation: true,
@@ -109,7 +77,7 @@ const GraficoDeSeta: React.FC = () => {
           fontFamily: 'Inter, sans-serif',
           fontSize: 13,
         },
-        valueFormatter: (value: unknown) => `R$ ${String(value)} bi`,
+        valueFormatter: (value: unknown) => t.dados.formatBillionsTooltip(value),
       },
       xAxis: {
         type: 'category',
@@ -140,17 +108,12 @@ const GraficoDeSeta: React.FC = () => {
           fontFamily: 'Inter, sans-serif',
           fontWeight: 600,
           fontSize: 12,
-          formatter: (val: number) =>
-            val === 0
-              ? '0'
-              : val >= 1000
-                ? `${(val / 1000).toFixed(1).replace('.', ',')} tri`
-                : `${val} bi`,
+          formatter: (val: number) => t.dados.formatBillionsAxis(val),
         },
       },
       series: [
         {
-          name: 'Infraestrutura e chips',
+          name: t.dados.investmentSeries.infra,
           type: 'line',
           smooth: 0.25,
           symbol: 'circle',
@@ -160,7 +123,7 @@ const GraficoDeSeta: React.FC = () => {
           data: INVESTIMENTO_SERIES.infra,
         },
         {
-          name: 'Investimento privado',
+          name: t.dados.investmentSeries.privado,
           type: 'line',
           smooth: 0.25,
           symbol: 'circle',
@@ -170,7 +133,7 @@ const GraficoDeSeta: React.FC = () => {
           data: INVESTIMENTO_SERIES.privado,
         },
         {
-          name: 'IA generativa',
+          name: t.dados.investmentSeries.generativa,
           type: 'line',
           smooth: 0.25,
           symbol: 'circle',
@@ -181,7 +144,7 @@ const GraficoDeSeta: React.FC = () => {
         },
       ],
     };
-  }, []);
+  }, [t]);
 
   return (
     <div className="w-full overflow-x-auto pb-2" data-name="Gráfico de seta">
@@ -190,7 +153,7 @@ const GraficoDeSeta: React.FC = () => {
           <EChart
             option={option}
             className="size-full"
-            ariaLabel="Gráfico de evolução de investimentos totais em IA (2019–2026)"
+            ariaLabel={t.dados.investmentChartAria}
           />
         </div>
 
@@ -198,19 +161,19 @@ const GraficoDeSeta: React.FC = () => {
           <div className="flex gap-[5.713px] items-center justify-center">
             <div className="bg-[var(--cta-60)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              Investimento privado
+              {t.dados.investmentSeries.privado}
             </p>
           </div>
           <div className="flex gap-[5.713px] items-center justify-center">
             <div className="bg-[var(--orange-60)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              Infraestrutura e chips
+              {t.dados.investmentSeries.infra}
             </p>
           </div>
           <div className="flex gap-[5.713px] items-center justify-center">
             <div className="bg-[var(--yellow-20)] shrink-0 size-[18.657px] rounded-[3px]" />
             <p className="font-inter font-semibold leading-normal text-[14.179px] text-[var(--cta-90)] text-center whitespace-nowrap">
-              IA generativa
+              {t.dados.investmentSeries.generativa}
             </p>
           </div>
         </div>
@@ -220,6 +183,8 @@ const GraficoDeSeta: React.FC = () => {
 };
 
 const GraficoDeBarra: React.FC = () => {
+  const { t } = useLanguage();
+
   const option = useMemo<EChartsCoreOption>(() => {
     return {
       animation: true,
@@ -246,7 +211,7 @@ const GraficoDeBarra: React.FC = () => {
         formatter: (params: unknown) => {
           const list = Array.isArray(params) ? params : [params];
           const first = list[0] as { name?: string; value?: number } | undefined;
-          return `${first?.name ?? ''}: <b>R$ ${first?.value ?? 0} bi/ano</b>`;
+          return t.dados.formatSpendingTooltip(first?.name ?? '', first?.value ?? 0);
         },
       },
       xAxis: {
@@ -270,7 +235,6 @@ const GraficoDeBarra: React.FC = () => {
         interval: 55,
         axisLine: { show: false },
         axisTick: { show: false },
-        // Grid lines stay behind bars (z: 1 < series z: 3)
         splitLine: {
           lineStyle: { color: 'rgba(175, 175, 175, 0.45)', type: 'dashed' },
         },
@@ -279,7 +243,7 @@ const GraficoDeBarra: React.FC = () => {
           fontFamily: 'Inter, sans-serif',
           fontWeight: 600,
           fontSize: 12,
-          formatter: (val: number) => (val === 0 ? '0' : `${val} bi`),
+          formatter: (val: number) => t.dados.formatSpendingAxis(val),
         },
       },
       series: [
@@ -307,13 +271,14 @@ const GraficoDeBarra: React.FC = () => {
             fontFamily: 'Inter, sans-serif',
             fontWeight: 600,
             fontSize: 11,
-            formatter: '{c} bi',
+            formatter: (params: { value?: number }) =>
+              t.dados.formatSpendingBarLabel(params.value ?? 0),
           },
           animationDelay: (idx: number) => 140 + idx * 90,
         },
       ],
     };
-  }, []);
+  }, [t]);
 
   return (
     <div className="w-full overflow-x-auto pb-2" data-name="Gráfico de barra">
@@ -322,7 +287,7 @@ const GraficoDeBarra: React.FC = () => {
           <EChart
             option={option}
             className="size-full"
-            ariaLabel="Gráfico de barras de gasto estimado em reais das soluções com mais usuários"
+            ariaLabel={t.dados.spendingChartAria}
           />
         </div>
 
@@ -334,7 +299,7 @@ const GraficoDeBarra: React.FC = () => {
               className="size-[42px] rounded-[10px] bg-white p-1.5 shadow-xs flex items-center justify-center shrink-0"
             >
               <img
-                alt={`Logotipo ${item.nome}`}
+                alt={item.nome}
                 src={item.logo}
                 loading="lazy"
                 className="max-h-full max-w-full object-contain block"
@@ -352,8 +317,19 @@ type DadosGlobaisPageProps = {
 };
 
 export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState(DATA_CENTER_OPTIONS[0]);
+  const [selectedRegion, setSelectedRegion] = useState<RegiaoKey>('all');
+
+  const graficosPizzaDados: { titulo: string; slices: GraficoPizzaSlice[] }[] = t.home.donuts.map(
+    (donut, dIdx) => ({
+      titulo: donut.titulo,
+      slices: DONUT_META[dIdx].map((meta, sIdx) => ({
+        ...meta,
+        label: donut.slices[sIdx],
+      })),
+    })
+  );
 
   return (
     <div className="flex flex-col w-full" data-name="Dados globais">
@@ -362,17 +338,17 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
         <section className="flex flex-col gap-[32px] items-start w-full">
           <div className="flex flex-col gap-[24px] items-start leading-normal text-[var(--text-dark)] w-full">
             <h1 className="font-inter font-bold text-[28px] lg:text-[length:var(--size-h5)] w-full">
-              Dados globais
+              {t.dados.title}
             </h1>
             <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-              Os dados a respeito das inteligências artificiais no site correspondem a valores de todo o mundo. Com as fontes mais recentes, sobre diferentes países, o Transparênc.IA reúne as informações de um contexto global, prezando pela atualização dos números e pelo registro de anos anteriores. Por meio desses comparativos, é possível fazer um balanço crítico dos impactos que essas tecnologias geram.
+              {t.dados.intro}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[24px] lg:gap-[40px] w-full">
-            {DADOS_KPIS.map((kpi) => (
+            {t.dados.kpis.map((kpi, idx) => (
               <GrandeNumero
-                key={kpi.legenda}
+                key={idx}
                 labelFirst
                 numero={kpi.numero}
                 legenda={kpi.legenda}
@@ -386,7 +362,7 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
         <section className="flex flex-col xl:flex-row gap-[24px] items-stretch justify-center w-full">
           <div className="bg-[var(--card)] drop-shadow-[0px_6.607px_3.304px_var(--elevation-1)] flex flex-col gap-[18.161px] items-start p-6 sm:p-[34.323px] rounded-[15.858px] shrink-0 w-full xl:w-[615.15px] max-w-full overflow-hidden">
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-p)] text-[var(--text-dark)]">
-              Investimentos totais
+              {t.dados.totalInvestmentsTitle}
             </h2>
             <GraficoDeSeta />
           </div>
@@ -394,21 +370,17 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
           <div className="flex flex-1 flex-col gap-6 items-start justify-between min-w-0 text-[var(--text-dark)] w-full">
             <div className="flex flex-col gap-[24px] items-start w-full">
               <h2 className="font-inter font-bold leading-normal text-[28px] lg:text-[length:var(--size-h5)] w-full">
-                Investimento
+                {t.dados.investmentTitle}
               </h2>
               <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] w-full flex flex-col gap-5 break-words">
-                <p>
-                  O investimento para construir uma inteligência artificial é separado para diferentes etapas. A maior parcela de custos para a empresa se refere às pesquisas da IA, seus testes de arquitetura e treinamentos preliminares para o funcionamento. Uma parte significativamente menor é destinada para o treino final de lançamento da ferramenta.
-                </p>
-                <p>
-                  Para garantir o investimento, as empresas responsáveis se aliam a acionistas que investem na pesquisa. No entanto, nem sempre o investimento em modelos mais avançados traz um retorno aos custos.
-                </p>
+                <p>{t.dados.investmentP1}</p>
+                <p>{t.dados.investmentP2}</p>
               </div>
             </div>
             <Cta
               propriedade1="Preenchido (escuro)"
               booleano={false}
-              texto="Ver todos os modelos"
+              texto={t.dados.ctaAllModels}
               className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
               onClick={() => onNavigate?.('/modelos')}
             />
@@ -419,17 +391,17 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
         <section className="flex flex-col gap-[32px] items-start w-full">
           <div className="flex flex-col gap-[12px] items-start leading-normal text-[var(--text-dark)] w-full">
             <h2 className="font-inter font-bold text-[28px] lg:text-[length:var(--size-h5)] w-full">
-              Consumo hídrico dos maiores modelos
+              {t.dados.waterConsumptionTitle}
             </h2>
             <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-              Para o funcionamento de seus Datasets, as empresas de inteligências artificiais precisam realizar um grande consumo hídrico. Os dados dos seguintes gráficos são referentes ao consumo de dois dos maiores modelos de IAs: ChatGPT e Gemini.
+              {t.dados.waterConsumptionIntro}
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-[24px] lg:gap-[40px] w-full justify-items-center">
-            {GRAFICOS_PIZZA_DADOS.map((grafico) => (
+            {graficosPizzaDados.map((grafico, idx) => (
               <div
-                key={grafico.titulo}
+                key={idx}
                 className="bg-[var(--card)] drop-shadow-[0px_8.802px_4.401px_var(--elevation-1)] flex min-h-[428px] items-center justify-center p-[21.126px] rounded-[28.168px] w-full max-w-[409px]"
               >
                 <GraficoPizza titulo={grafico.titulo} slices={grafico.slices} />
@@ -443,21 +415,17 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
           <div className="flex flex-1 flex-col gap-6 items-start justify-between min-w-0 text-[var(--text-dark)] w-full">
             <div className="flex flex-col gap-[24px] items-start w-full">
               <h2 className="font-inter font-bold leading-normal text-[28px] lg:text-[length:var(--size-h5)] w-full">
-                Consumo dos maiores modelos
+                {t.dados.largestModelsTitle}
               </h2>
               <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] w-full flex flex-col gap-5 break-words">
-                <p>
-                  Os dados referentes aos maiores modelos de IA mostram um alto consumo de recursos. Os dados hídricos descrevem uma grande utilização de água durante os seus funcionamentos, em que uma conversa simples de 20 a 50 perguntas usa o equivalente a uma garrafa de 500 ml.
-                </p>
-                <p>
-                  O mesmo valor para uma escala global de usuários mostra uma pegada hídrica significativa. Os valores de consumo de energia também relatam grande consumo, em que uma pergunta corresponde a cerca de 0.05 Wh. O mesmo número para os usuários de todo mundo soma a um consumo diário de 6kWh, energia capaz de acender 7,5 milhões de casas. Com futuros modelos que exigem ainda mais recursos, a projeção é que o consumo das IAs aumente.
-                </p>
+                <p>{t.dados.largestModelsP1}</p>
+                <p>{t.dados.largestModelsP2}</p>
               </div>
             </div>
             <Cta
               propriedade1="Preenchido (escuro)"
               booleano={false}
-              texto="Ver todos os modelos"
+              texto={t.dados.ctaAllModels}
               className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
               onClick={() => onNavigate?.('/modelos')}
             />
@@ -465,7 +433,7 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
 
           <div className="bg-[var(--card)] drop-shadow-[0px_6.607px_3.304px_var(--elevation-1)] flex flex-col gap-[18.161px] items-start p-6 sm:p-[34.323px] rounded-[15.858px] shrink-0 w-full xl:w-[615.15px] max-w-full overflow-hidden">
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-p)] text-[var(--text-dark)]">
-              Gasto em reais das soluções com mais usuários
+              {t.dados.spendingChartTitle}
             </h2>
             <GraficoDeBarra />
           </div>
@@ -476,10 +444,10 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
           <div className="flex flex-col gap-[33px] items-start w-full">
             <div className="flex flex-col gap-[12px] items-start leading-normal text-[var(--text-dark)] w-full">
               <h2 className="font-inter font-bold text-[28px] lg:text-[length:var(--size-h5)] w-full">
-                Mapa de calor
+                {t.dados.heatmapTitle}
               </h2>
               <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-                O recurso do Mapa de Calor descreve o consumo realizado pelos principais Datacenters do globo. Por meio do comparativo, é possível analisar quais empresas estão com maiores pegadas ecológicas.
+                {t.dados.heatmapIntro}
               </p>
             </div>
 
@@ -493,7 +461,7 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
                 data-name="Filtro"
               >
                 <span className="font-inter font-semibold leading-normal text-[12px] text-[#030024] whitespace-nowrap">
-                  {selectedFilter}
+                  {t.dados.regions[selectedRegion]}
                 </span>
                 <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
                   <img
@@ -511,19 +479,19 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
                   role="listbox"
                   className="absolute left-0 top-[38px] z-20 min-w-[190px] bg-[var(--superfice)] border border-[#030024]/20 rounded-[8px] py-1 shadow-lg"
                 >
-                  {DATA_CENTER_OPTIONS.map((option) => (
-                    <li key={option}>
+                  {REGION_KEYS.map((key) => (
+                    <li key={key}>
                       <button
                         type="button"
                         role="option"
-                        aria-selected={selectedFilter === option}
+                        aria-selected={selectedRegion === key}
                         onClick={() => {
-                          setSelectedFilter(option);
+                          setSelectedRegion(key);
                           setDropdownOpen(false);
                         }}
                         className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
                       >
-                        {option}
+                        {t.dados.regions[key]}
                       </button>
                     </li>
                   ))}
@@ -532,26 +500,26 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
             </div>
           </div>
 
-          <MapaDeCalor selectedRegion={selectedFilter} />
+          <MapaDeCalor selectedRegion={selectedRegion} />
         </section>
 
         {/* Investimentos globais */}
         <section className="flex flex-col gap-[48px] items-start w-full">
           <div className="flex flex-col gap-[12px] items-start leading-normal text-[var(--text-dark)] w-full">
             <h2 className="font-inter font-bold text-[length:var(--size-h6)] w-full">
-              Investimentos globais (em reais/ano)
+              {t.dados.globalInvestmentsTitle}
             </h2>
             <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-              As empresas de IAs realizam altos investimentos sobre suas tecnologias, desde seu funcionamento até seus impactos. Por meio dos gráficos é possível comparar os investimentos em inteligência artificial com outros grandes setores globais.
+              {t.dados.globalInvestmentsIntro}
             </p>
           </div>
 
           <div className="flex flex-col gap-[18px] items-start w-full">
-            {INVESTIMENTOS_BARS.map((bar, idx) => {
-              const pct = Math.max(4, (bar.amountTri / MAX_INVESTIMENTO_TRI) * 100);
+            {t.dados.globalInvestmentsBars.map((bar, idx) => {
+              const pct = Math.max(4, (INVESTIMENTOS_AMOUNTS_TRI[idx] / MAX_INVESTIMENTO_TRI) * 100);
               return (
                 <div
-                  key={bar.label}
+                  key={idx}
                   className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-[40px] items-center w-full"
                 >
                   <div className="flex gap-[18px] h-[39px] items-center shrink-0 w-[160px] sm:w-[190px]">

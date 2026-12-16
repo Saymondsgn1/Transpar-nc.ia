@@ -10,6 +10,8 @@ import { CanvasRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 import { feature } from 'topojson-client';
 import worldAtlasRaw from 'world-atlas/countries-110m.json';
+import { useLanguage } from '../i18n/LanguageContext';
+import { HUBS_I18N } from '../i18n/dataTranslations';
 
 echarts.use([
   HeatmapChart,
@@ -127,12 +129,22 @@ function ensureWorldMapRegistered() {
   isWorldMapRegistered = true;
 }
 
+export type RegiaoKey = 'all' | 'na' | 'eu' | 'apac' | 'latam';
+
 export type RegiaoFiltro =
   | 'Todos os data centers'
   | 'América do Norte'
   | 'Europa'
   | 'Ásia-Pacífico'
   | 'América Latina';
+
+const REGION_KEY_TO_PT: Record<RegiaoKey, RegiaoFiltro> = {
+  all: 'Todos os data centers',
+  na: 'América do Norte',
+  eu: 'Europa',
+  apac: 'Ásia-Pacífico',
+  latam: 'América Latina',
+};
 
 type DataCenterHub = {
   nome: string;
@@ -486,32 +498,24 @@ const REGION_VIEWPORT: Record<
   'América Latina': { center: [-60, -16], zoom: 2.6 },
 };
 
-function getConcentrationLabel(intensidade: number): string {
-  if (intensidade >= 75) return 'Alta concentração';
-  if (intensidade >= 50) return 'Média concentração';
-  return 'Baixa concentração';
-}
-
 type MapaDeCalorProps = {
-  selectedRegion: string;
+  selectedRegion: RegiaoKey;
 };
 
 export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
+  const { locale, t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const [containerWidth, setContainerWidth] = useState(1000);
   const [zoomOffset, setZoomOffset] = useState(0);
-  const [prevRegion, setPrevRegion] = useState(selectedRegion);
+  const [prevRegion, setPrevRegion] = useState<RegiaoKey>(selectedRegion);
 
   if (selectedRegion !== prevRegion) {
     setPrevRegion(selectedRegion);
     setZoomOffset(0);
   }
 
-  const activeRegion: RegiaoFiltro =
-    selectedRegion in REGION_VIEWPORT
-      ? (selectedRegion as RegiaoFiltro)
-      : 'Todos os data centers';
+  const activeRegion: RegiaoFiltro = REGION_KEY_TO_PT[selectedRegion] ?? 'Todos os data centers';
 
   const filteredHubs = useMemo(() => {
     if (activeRegion === 'Todos os data centers') return DATA_CENTER_HUBS;
@@ -523,6 +527,20 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
     const currentZoom = Math.min(6, Math.max(1, view.zoom + zoomOffset));
     const isZoomed = currentZoom > 1.8;
     const widthScale = Math.min(1, Math.max(0.55, containerWidth / 1000));
+    const hm = t.dados.heatmap;
+
+    const getConcLabel = (intensidade: number) => {
+      if (intensidade >= 75) return hm.highConc;
+      if (intensidade >= 50) return hm.medConc;
+      return hm.lowConc;
+    };
+
+    const localizeHub = (hub: DataCenterHub) => {
+      if (locale === 'pt') return hub;
+      const loc = HUBS_I18N[locale][hub.nome];
+      if (!loc) return hub;
+      return { ...hub, nome: loc.nome, pais: loc.pais, nota: loc.nota };
+    };
 
     return {
       animation: true,
@@ -544,17 +562,18 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
         },
         formatter: (params: unknown) => {
           const item = params as { name?: string; data?: { hub?: DataCenterHub } };
-          const hub =
+          const rawHub =
             item.data?.hub ??
             DATA_CENTER_HUBS.find((h) => h.nome === item.name);
-          if (!hub) return '';
-          const nivel = getConcentrationLabel(hub.intensidade);
+          if (!rawHub) return '';
+          const hub = localizeHub(rawHub);
+          const nivel = getConcLabel(hub.intensidade);
           return [
             `<div style="max-width:250px;white-space:normal;line-height:1.45;">`,
             `<div style="font-weight:700;font-size:14px;margin-bottom:2px;">${hub.nome}</div>`,
             `<div style="color:#999bc8;margin-bottom:6px;">${hub.pais} · ${nivel}</div>`,
-            `<div><b>Capacidade est.:</b> ${hub.capacidade}</div>`,
-            `<div><b>Principais players:</b> ${hub.provedores}</div>`,
+            `<div><b>${hm.estCapacity}</b> ${hub.capacidade}</div>`,
+            `<div><b>${hm.mainPlayers}</b> ${hub.provedores}</div>`,
             `<div style="margin-top:4px;color:#d6d5e8;">${hub.nota}</div>`,
             `</div>`,
           ].join('');
@@ -584,7 +603,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
       },
       series: [
         {
-          name: 'Calor',
+          name: hm.seriesHeat,
           type: 'heatmap',
           coordinateSystem: 'geo',
           z: 2,
@@ -601,7 +620,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
           ]),
         },
         {
-          name: 'Polos de Data Centers',
+          name: hm.seriesHubs,
           type: 'effectScatter',
           coordinateSystem: 'geo',
           z: 10,
@@ -640,7 +659,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
         },
       ],
     };
-  }, [activeRegion, containerWidth, filteredHubs, zoomOffset]);
+  }, [activeRegion, containerWidth, filteredHubs, locale, t, zoomOffset]);
 
   useEffect(() => {
     ensureWorldMapRegistered();
@@ -679,7 +698,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
       <div
         ref={containerRef}
         role="img"
-        aria-label={`Mapa de calor interativo de data centers (${activeRegion})`}
+        aria-label={t.dados.heatmap.ariaLabel(t.dados.regions[selectedRegion])}
         className="size-full"
       />
 
@@ -688,7 +707,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
         <button
           type="button"
           onClick={() => setZoomOffset((z) => Math.min(4, z + 0.6))}
-          aria-label="Aumentar zoom do mapa"
+          aria-label={t.dados.heatmap.zoomIn}
           className="size-8 rounded-[8px] bg-[var(--superfice)]/95 border border-[#afafaf]/70 text-[var(--text-dark)] font-inter font-bold text-[16px] leading-none flex items-center justify-center shadow-xs cursor-pointer hover:bg-white transition-colors"
         >
           +
@@ -696,7 +715,7 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
         <button
           type="button"
           onClick={() => setZoomOffset((z) => Math.max(-2, z - 0.6))}
-          aria-label="Diminuir zoom do mapa"
+          aria-label={t.dados.heatmap.zoomOut}
           className="size-8 rounded-[8px] bg-[var(--superfice)]/95 border border-[#afafaf]/70 text-[var(--text-dark)] font-inter font-bold text-[16px] leading-none flex items-center justify-center shadow-xs cursor-pointer hover:bg-white transition-colors"
         >
           −
@@ -704,8 +723,8 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
         <button
           type="button"
           onClick={() => setZoomOffset(0)}
-          aria-label="Centralizar mapa"
-          title="Centralizar mapa"
+          aria-label={t.dados.heatmap.resetZoom}
+          title={t.dados.heatmap.resetZoom}
           className="size-8 rounded-[8px] bg-[var(--superfice)]/95 border border-[#afafaf]/70 text-[var(--text-dark)] font-inter font-bold text-[13px] leading-none flex items-center justify-center shadow-xs cursor-pointer hover:bg-white transition-colors"
         >
           ↺
@@ -718,25 +737,25 @@ export const MapaDeCalor: React.FC<MapaDeCalorProps> = ({ selectedRegion }) => {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 sm:size-3 rounded-full bg-[#b52b14] inline-block" />
             <span className="font-inter font-semibold text-[11px] sm:text-[12px] text-[var(--text-dark)]">
-              Alta concentração
+              {t.dados.heatmap.highConc}
             </span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 sm:size-3 rounded-full bg-[#de8e32] inline-block" />
             <span className="font-inter font-semibold text-[11px] sm:text-[12px] text-[var(--text-dark)]">
-              Média concentração
+              {t.dados.heatmap.medConc}
             </span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 sm:size-3 rounded-full bg-[#09006b] inline-block" />
             <span className="font-inter font-semibold text-[11px] sm:text-[12px] text-[var(--text-dark)]">
-              Baixa concentração
+              {t.dados.heatmap.lowConc}
             </span>
           </div>
         </div>
 
         <div className="hidden md:block bg-[var(--superfice)]/90 border border-[#afafaf]/60 rounded-[10px] px-3 py-1.5 font-inter text-[11px] font-medium text-[#6c6c6c]">
-          Arraste para mover · Use + / − para zoom · Passe o mouse nos pontos
+          {t.dados.heatmap.hint}
         </div>
       </div>
     </div>

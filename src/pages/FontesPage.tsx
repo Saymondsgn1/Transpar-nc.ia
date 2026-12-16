@@ -1,32 +1,43 @@
 import React, { useMemo, useState } from 'react';
 import { CardDeModelo } from '../components/CardDeModelo';
-import { FONTES_PESQUISA, type FontePesquisa, type TipoFonte } from '../data/fontes';
+import {
+  FONTES_PESQUISA,
+  type FontePesquisa,
+  type TemaFonte,
+  type TipoFonte,
+} from '../data/fontes';
+import { useLanguage } from '../i18n/LanguageContext';
+import { FONTES_I18N } from '../i18n/dataTranslations';
 
-const FILTER_OPTIONS_1 = [
-  'Todos os temas',
-  'Transparência',
-  'Sustentabilidade',
-  'Governança',
-  'Dados',
-  'Educação',
-];
-const FILTER_OPTIONS_2 = ['Mais recentes', 'Relatórios', 'Artigos', 'Portais', 'Ordem alfabética'];
+type TemaFilterKey = '' | 'all' | TemaFonte;
+type OrderOrTypeKey = '' | 'recent' | 'reports' | 'articles' | 'portals' | 'alpha';
 
-const TIPO_BADGE: Record<TipoFonte, { label: string; tone: 'blue' | 'green' | 'amber' }> = {
-  Relatório: { label: 'Relatório oficial', tone: 'blue' },
-  Artigo: { label: 'Artigo científico', tone: 'green' },
-  Portal: { label: 'Portal técnico', tone: 'amber' },
+const TIPO_TONE: Record<TipoFonte, 'blue' | 'green' | 'amber'> = {
+  Relatório: 'blue',
+  Artigo: 'green',
+  Portal: 'amber',
 };
 
-type FiltroProps = {
+type DropdownOption<T extends string> = {
+  key: T;
   label: string;
-  value: string;
-  options: string[];
-  onChange: (value: string) => void;
 };
 
-const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange }) => {
+type FiltroProps<T extends string> = {
+  label: string;
+  value: T;
+  options: DropdownOption<T>[];
+  onChange: (value: T) => void;
+};
+
+function FiltroDropdown<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: FiltroProps<T>) {
   const [open, setOpen] = useState(false);
+  const selectedLabel = options.find((o) => o.key === value)?.label ?? label;
 
   return (
     <div className="relative">
@@ -39,7 +50,7 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
         data-name="Filtro"
       >
         <span className="font-inter font-semibold leading-normal text-[12px] text-[#030024] whitespace-nowrap">
-          {value || label}
+          {selectedLabel}
         </span>
         <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
           <img
@@ -58,18 +69,18 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
           className="absolute left-0 top-[38px] z-20 min-w-[170px] bg-[var(--superfice)] border border-[#030024]/20 rounded-[8px] py-1 shadow-lg"
         >
           {options.map((opt) => (
-            <li key={opt}>
+            <li key={opt.key}>
               <button
                 type="button"
                 role="option"
-                aria-selected={value === opt}
+                aria-selected={value === opt.key}
                 onClick={() => {
-                  onChange(opt);
+                  onChange(opt.key);
                   setOpen(false);
                 }}
                 className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
               >
-                {opt}
+                {opt.label}
               </button>
             </li>
           ))}
@@ -77,45 +88,86 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
       )}
     </div>
   );
-};
+}
 
-function applyFontesSortAndType(list: FontePesquisa[], filter2: string): FontePesquisa[] {
+function applyFontesSortAndType(
+  list: FontePesquisa[],
+  filter2: OrderOrTypeKey
+): FontePesquisa[] {
   let result = [...list];
-  if (filter2 === 'Relatórios') {
+  if (filter2 === 'reports') {
     result = result.filter((f) => f.tipo === 'Relatório');
-  } else if (filter2 === 'Artigos') {
+  } else if (filter2 === 'articles') {
     result = result.filter((f) => f.tipo === 'Artigo');
-  } else if (filter2 === 'Portais') {
+  } else if (filter2 === 'portals') {
     result = result.filter((f) => f.tipo === 'Portal');
   }
 
-  if (filter2 === 'Ordem alfabética') {
+  if (filter2 === 'alpha') {
     return result.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
   }
   return result.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 }
 
 export const FontesPage: React.FC = () => {
+  const { locale, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTema, setSelectedTema] = useState('');
-  const [selectedOrderOrType, setSelectedOrderOrType] = useState('');
+  const [selectedTema, setSelectedTema] = useState<TemaFilterKey>('');
+  const [selectedOrderOrType, setSelectedOrderOrType] = useState<OrderOrTypeKey>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const themeOptions: DropdownOption<TemaFilterKey>[] = [
+    { key: 'all', label: t.fontes.allThemes },
+    { key: 'Transparência', label: t.fontes.themes.Transparência },
+    { key: 'Sustentabilidade', label: t.fontes.themes.Sustentabilidade },
+    { key: 'Governança', label: t.fontes.themes.Governança },
+    { key: 'Dados', label: t.fontes.themes.Dados },
+    { key: 'Educação', label: t.fontes.themes.Educação },
+  ];
+
+  const orderOptions: DropdownOption<OrderOrTypeKey>[] = [
+    { key: 'recent', label: t.fontes.orderOptions.recent },
+    { key: 'reports', label: t.fontes.orderOptions.reports },
+    { key: 'articles', label: t.fontes.orderOptions.articles },
+    { key: 'portals', label: t.fontes.orderOptions.portals },
+    { key: 'alpha', label: t.fontes.orderOptions.alpha },
+  ];
+
+  const getLocalizedFonte = (fonte: FontePesquisa) => {
+    if (locale === 'pt') {
+      return { titulo: fonte.titulo, descricao: fonte.descricao };
+    }
+    const entry = FONTES_I18N[locale][fonte.id];
+    return {
+      titulo: entry?.titulo ?? fonte.titulo,
+      descricao: entry?.descricao ?? fonte.descricao,
+    };
+  };
 
   const filteredAll = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const filtered = FONTES_PESQUISA.filter((fonte) => {
       const matchesTema =
-        !selectedTema || selectedTema === 'Todos os temas' || fonte.tema === selectedTema;
+        !selectedTema || selectedTema === 'all' || fonte.tema === selectedTema;
+      const loc =
+        locale === 'pt'
+          ? { titulo: fonte.titulo, descricao: fonte.descricao }
+          : {
+              titulo: FONTES_I18N[locale][fonte.id]?.titulo ?? fonte.titulo,
+              descricao: FONTES_I18N[locale][fonte.id]?.descricao ?? fonte.descricao,
+            };
+      const localizedTema = t.fontes.themes[fonte.tema];
+      const localizedTipo = t.fontes.typeBadges[fonte.tipo];
       const matchesQuery =
         !q ||
-        fonte.titulo.toLowerCase().includes(q) ||
-        fonte.tema.toLowerCase().includes(q) ||
-        fonte.tipo.toLowerCase().includes(q) ||
-        fonte.descricao.toLowerCase().includes(q);
+        loc.titulo.toLowerCase().includes(q) ||
+        localizedTema.toLowerCase().includes(q) ||
+        localizedTipo.toLowerCase().includes(q) ||
+        loc.descricao.toLowerCase().includes(q);
       return matchesTema && matchesQuery;
     });
     return applyFontesSortAndType(filtered, selectedOrderOrType);
-  }, [searchQuery, selectedTema, selectedOrderOrType]);
+  }, [locale, searchQuery, selectedTema, selectedOrderOrType, t.fontes.themes, t.fontes.typeBadges]);
 
   const recentFontes = useMemo(
     () => filteredAll.filter((f) => f.recente),
@@ -134,11 +186,11 @@ export const FontesPage: React.FC = () => {
       {/* Header + Search + Filters */}
       <section className="flex flex-col gap-[24px] items-start w-full">
         <h1 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[28px] lg:text-[length:var(--size-h5)] w-full">
-          Fonte de pesquisa
+          {t.fontes.title}
         </h1>
 
         <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-p)] w-full whitespace-pre-wrap break-words">
-          Na Transparênc.IA você tem acesso às fontes de dados sobre diversos assuntos que dizem respeito às inteligências artificiais. Contendo artigos científicos e portais sobre tecnologia, é possível encontrar as informações mais precisas sobre as ferramentas.
+          {t.fontes.intro}
         </p>
 
         {/* Search Input */}
@@ -147,8 +199,8 @@ export const FontesPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquise por fonte"
-            aria-label="Pesquise por fonte"
+            placeholder={t.fontes.searchPlaceholder}
+            aria-label={t.fontes.searchPlaceholder}
             className="w-full bg-transparent outline-none font-inter font-normal italic leading-normal text-[16px] sm:text-[20px] text-[var(--text-dark)] placeholder:italic placeholder:text-[var(--text-muted)]"
           />
           <div className="relative shrink-0 size-[28px] sm:size-[36px]" data-name="akar-icons:search">
@@ -176,20 +228,20 @@ export const FontesPage: React.FC = () => {
                 />
               </div>
               <span className="font-inter font-bold leading-normal text-[#030024] text-[length:var(--size-small)] whitespace-nowrap">
-                Filtros:
+                {t.fontes.filtersLabel}
               </span>
             </div>
 
             <FiltroDropdown
-              label="Tema"
+              label={t.fontes.themePlaceholder}
               value={selectedTema}
-              options={FILTER_OPTIONS_1}
+              options={themeOptions}
               onChange={setSelectedTema}
             />
             <FiltroDropdown
-              label="Tipo / Ordem"
+              label={t.fontes.typeOrderPlaceholder}
               value={selectedOrderOrType}
-              options={FILTER_OPTIONS_2}
+              options={orderOptions}
               onChange={setSelectedOrderOrType}
             />
           </div>
@@ -198,7 +250,7 @@ export const FontesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              aria-label="Visualização em grade"
+              aria-label={t.modelos.gridViewLabel}
               aria-pressed={viewMode === 'grid'}
               className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
                 viewMode === 'grid' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
@@ -216,7 +268,7 @@ export const FontesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              aria-label="Visualização em lista"
+              aria-label={t.modelos.listViewLabel}
               aria-pressed={viewMode === 'list'}
               className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
                 viewMode === 'list' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
@@ -239,7 +291,7 @@ export const FontesPage: React.FC = () => {
       {/* Recentes (8 cards) */}
       <section className="flex flex-col gap-[48px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Recentes
+          {t.fontes.recentTitle}
         </h2>
         <div
           className={
@@ -249,18 +301,18 @@ export const FontesPage: React.FC = () => {
           }
         >
           {recentFontes.map((fonte) => {
-            const badge = TIPO_BADGE[fonte.tipo];
+            const loc = getLocalizedFonte(fonte);
             return (
               <CardDeModelo
                 key={`recent-${fonte.id}`}
                 viewMode={viewMode}
-                nome={fonte.titulo}
-                datePrefix="Publicado em"
+                nome={loc.titulo}
+                datePrefix={t.fontes.publishedOn}
                 dataLancamento={fonte.publicadoEm}
-                setor={fonte.tema}
-                descricao={fonte.descricao}
-                badgeLabel={badge.label}
-                badgeTone={badge.tone}
+                setor={t.fontes.themes[fonte.tema]}
+                descricao={loc.descricao}
+                badgeLabel={t.fontes.typeBadges[fonte.tipo]}
+                badgeTone={TIPO_TONE[fonte.tipo]}
                 imagem={fonte.imagem}
                 imagemAlt={fonte.imagemAlt}
                 onClick={() => openExternal(fonte.url)}
@@ -273,7 +325,7 @@ export const FontesPage: React.FC = () => {
       {/* Todos (16 cards) */}
       <section className="flex flex-col gap-[48px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Todos
+          {t.fontes.allTitle}
         </h2>
         <div
           className={
@@ -283,18 +335,18 @@ export const FontesPage: React.FC = () => {
           }
         >
           {filteredAll.map((fonte) => {
-            const badge = TIPO_BADGE[fonte.tipo];
+            const loc = getLocalizedFonte(fonte);
             return (
               <CardDeModelo
                 key={fonte.id}
                 viewMode={viewMode}
-                nome={fonte.titulo}
-                datePrefix="Publicado em"
+                nome={loc.titulo}
+                datePrefix={t.fontes.publishedOn}
                 dataLancamento={fonte.publicadoEm}
-                setor={fonte.tema}
-                descricao={fonte.descricao}
-                badgeLabel={badge.label}
-                badgeTone={badge.tone}
+                setor={t.fontes.themes[fonte.tema]}
+                descricao={loc.descricao}
+                badgeLabel={t.fontes.typeBadges[fonte.tipo]}
+                badgeTone={TIPO_TONE[fonte.tipo]}
                 imagem={fonte.imagem}
                 imagemAlt={fonte.imagemAlt}
                 onClick={() => openExternal(fonte.url)}

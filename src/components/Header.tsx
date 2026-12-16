@@ -1,12 +1,5 @@
-import React, { useState } from 'react';
-
-const NAV_ITEMS = [
-  { label: 'Home', path: '/' },
-  { label: 'Modelos', path: '/modelos' },
-  { label: 'Fontes', path: '/fontes' },
-  { label: 'Dados', path: '/dados' },
-  { label: 'Sobre', path: '/sobre' },
-] as const;
+import React, { useEffect, useRef, useState } from 'react';
+import { LOCALE_OPTIONS, useLanguage } from '../i18n/LanguageContext';
 
 type HeaderProps = {
   currentPath: string;
@@ -14,11 +7,46 @@ type HeaderProps = {
 };
 
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
+  const { locale, setLocale, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const navItems = [
+    { label: t.nav.home, path: '/' },
+    { label: t.nav.modelos, path: '/modelos' },
+    { label: t.nav.fontes, path: '/fontes' },
+    { label: t.nav.dados, path: '/dados' },
+    { label: t.nav.sobre, path: '/sobre' },
+  ] as const;
+
+  const currentLocaleOption =
+    LOCALE_OPTIONS.find((opt) => opt.code === locale) ?? LOCALE_OPTIONS[0];
+
+  useEffect(() => {
+    if (!langOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLangOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [langOpen]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     setMenuOpen(false);
+    setLangOpen(false);
     onNavigate(path);
   };
 
@@ -44,8 +72,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-[30px]" aria-label="Navegação principal">
-          {NAV_ITEMS.map((item) => {
+        <nav className="hidden lg:flex items-center gap-[30px]" aria-label={t.nav.mainNavLabel}>
+          {navItems.map((item) => {
             const isActive =
               item.path === '/modelos'
                 ? currentPath === '/modelos' ||
@@ -54,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 : currentPath === item.path;
             return (
               <a
-                key={item.label}
+                key={item.path}
                 href={item.path}
                 onClick={(e) => handleLinkClick(e, item.path)}
                 aria-current={isActive ? 'page' : undefined}
@@ -70,25 +98,67 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-[20px]">
-          <button
-            type="button"
-            aria-label="Selecionar idioma"
-            className="relative shrink-0 size-[24px] flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity"
-          >
-            <img
-              alt=""
-              src="/assets/45fbd.svg"
-              width={20}
-              height={20}
-              className="block size-[20px]"
-            />
-          </button>
+          <div ref={langMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setLangOpen((prev) => !prev)}
+              aria-label={t.nav.selectLanguage}
+              aria-haspopup="listbox"
+              aria-expanded={langOpen}
+              className="relative shrink-0 h-[32px] px-1.5 rounded-[8px] flex items-center gap-1.5 cursor-pointer hover:bg-white/10 transition-colors"
+            >
+              <img
+                alt=""
+                src="/assets/45fbd.svg"
+                width={20}
+                height={20}
+                className="block size-[20px]"
+              />
+              <span className="font-inter font-bold text-[12px] text-[var(--text-light)] tracking-wide">
+                {currentLocaleOption.short}
+              </span>
+            </button>
+
+            {langOpen && (
+              <ul
+                role="listbox"
+                aria-label={t.nav.selectLanguage}
+                className="absolute right-0 top-[42px] z-50 min-w-[164px] bg-[var(--superfice)] border border-[#030024]/15 rounded-[12px] py-1.5 shadow-xl"
+              >
+                {LOCALE_OPTIONS.map((opt) => {
+                  const selected = opt.code === locale;
+                  return (
+                    <li key={opt.code}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setLocale(opt.code);
+                          setLangOpen(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2 font-inter text-[13px] flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                          selected
+                            ? 'bg-[var(--card)] font-bold text-[var(--cta-70)]'
+                            : 'font-medium text-[var(--text-dark)] hover:bg-[var(--card)]/70'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        <span className="text-[11px] font-bold opacity-70">{opt.short}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
           <a
             href="/comparar"
             onClick={(e) => handleLinkClick(e, '/comparar')}
             className="bg-[var(--text-light)] border border-[#030024] border-solid inline-flex items-center justify-center px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:opacity-90 transition-opacity"
           >
-            <span>Comparar modelo</span>
+            <span>{t.nav.compararModelo}</span>
           </a>
         </div>
 
@@ -96,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
           aria-expanded={menuOpen}
           className="lg:hidden inline-flex items-center justify-center p-2 text-[var(--text-light)] rounded-md cursor-pointer"
         >
@@ -113,10 +183,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
       {/* Mobile Dropdown */}
       {menuOpen && (
         <div className="lg:hidden bg-[var(--cta-70)] border-t border-[#6c6c6c] px-4 py-4 flex flex-col gap-4">
-          <nav className="flex flex-col gap-3" aria-label="Navegação mobile">
-            {NAV_ITEMS.map((item) => (
+          <nav className="flex flex-col gap-3" aria-label={t.nav.mobileNavLabel}>
+            {navItems.map((item) => (
               <a
-                key={item.label}
+                key={item.path}
                 href={item.path}
                 onClick={(e) => handleLinkClick(e, item.path)}
                 className="font-inter font-bold text-[var(--text-light)] text-[16px] py-1"
@@ -125,21 +195,31 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               </a>
             ))}
           </nav>
-          <div className="flex items-center justify-between pt-2 border-t border-white/15">
-            <button
-              type="button"
-              aria-label="Selecionar idioma"
-              className="inline-flex items-center gap-2 text-[var(--text-light)] text-[14px]"
-            >
-              <img alt="" src="/assets/45fbd.svg" width={20} height={20} className="block size-[20px]" />
-              <span>PT-BR</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/15">
+            <div className="inline-flex items-center gap-1.5 flex-wrap" role="group" aria-label={t.nav.selectLanguage}>
+              <img alt="" src="/assets/45fbd.svg" width={18} height={18} className="block size-[18px] mr-1" />
+              {LOCALE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => setLocale(opt.code)}
+                  aria-pressed={locale === opt.code}
+                  className={`px-2 py-1 rounded-[6px] font-inter text-[12px] font-bold cursor-pointer transition-colors ${
+                    locale === opt.code
+                      ? 'bg-[var(--text-light)] text-[var(--cta-90)]'
+                      : 'text-[var(--text-light)]/85 hover:bg-white/10'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
             <a
               href="/comparar"
               onClick={(e) => handleLinkClick(e, '/comparar')}
               className="bg-[var(--text-light)] border border-[#030024] border-solid inline-flex items-center justify-center px-[16px] py-[8px] rounded-[12px] font-inter font-bold text-[var(--cta-90)] text-[14px]"
             >
-              Comparar modelo
+              {t.nav.compararModelo}
             </a>
           </div>
         </div>

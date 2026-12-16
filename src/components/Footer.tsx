@@ -1,18 +1,22 @@
 import React from 'react';
-
-const FOOTER_LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'Sobre', path: '/sobre' },
-  { label: 'Modelos', path: '/modelos' },
-  { label: 'Dados', path: '/dados' },
-  { label: 'Comparar modelo', path: '/comparar' },
-] as const;
+import { useLanguage } from '../i18n/LanguageContext';
 
 type FooterProps = {
   onNavigate: (path: string) => void;
 };
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
+
+  const footerLinks = [
+    { label: t.nav.home, path: '/' },
+    { label: t.nav.modelos, path: '/modelos' },
+    { label: t.nav.fontes, path: '/fontes' },
+    { label: t.nav.dados, path: '/dados' },
+    { label: t.nav.sobre, path: '/sobre' },
+    { label: t.nav.compararModelo, path: '/comparar' },
+  ] as const;
+
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
@@ -30,14 +34,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Transparênc.IA
             </p>
             <p className="font-inter font-normal text-[length:var(--size-small)] max-w-[425px]">
-              Portal de transparência de informações sobre modelos de inteligências artificiais, focado na disponibilização de dados precisos sobre as tecnologias.
+              {t.footer.description}
             </p>
           </div>
 
-          <nav className="flex flex-col gap-[30px] items-start" aria-label="Links do rodapé">
-            {FOOTER_LINKS.map((link) => (
+          <nav className="flex flex-col gap-[30px] items-start" aria-label={t.footer.navLabel}>
+            {footerLinks.map((link) => (
               <a
-                key={link.label}
+                key={link.path}
                 href={link.path}
                 onClick={(e) => handleLinkClick(e, link.path)}
                 className="font-inter font-bold leading-normal text-[var(--superfice)] text-[length:var(--size-small)] whitespace-nowrap hover:opacity-80 transition-opacity"
@@ -48,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </nav>
 
           <p className="font-pt font-normal leading-normal text-[20px] text-[var(--superfice)] max-w-[425px]">
-            © 2026, Todos os direitos reservados.{' '}
+            {t.footer.copyright}{' '}
           </p>
         </div>
 

@@ -8,148 +8,68 @@ import { LogoAnimado } from '../components/LogoAnimado';
 import { StarRating } from '../components/StarRating';
 import { ValoresCard } from '../components/ValoresCard';
 import { VALORES_DATA } from '../data/valores';
+import { useLanguage } from '../i18n/LanguageContext';
 
-const GRANDES_AREAS = [
-  {
-    titulo: 'Impacto ambiental e sustentabilidade',
-    hasImage: true,
-    imageSrc:
-      'https://images.unsplash.com/photo-1508791290064-c27cc1ef7a9a?auto=format&fit=crop&w=900&q=80',
-    imageAlt: 'Turbinas eólicas gerando energia limpa em campo verde',
-  },
-  {
-    titulo: 'Recursos e infraestrutura',
-    hasImage: true,
-    imageSrc:
-      'https://images.pexels.com/photos/37730211/pexels-photo-37730211/free-photo-of-close-up-of-a-blue-server-rack-in-datacenter.jpeg?auto=compress&cs=tinysrgb&w=900',
-    imageAlt: 'Rack de servidores moderno com iluminação azul em data center',
-  },
-  {
-    titulo: 'Resultados e desempenho',
-    hasImage: true,
-    imageSrc:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
-    imageAlt: 'Gráficos e métricas de análise de desempenho em tela de laptop',
-  },
-  {
-    titulo: 'Impacto social e humano',
-    hasImage: true,
-    imageSrc:
-      'https://images.pexels.com/photos/8344741/pexels-photo-8344741.jpeg?auto=compress&cs=tinysrgb&w=900',
-    imageAlt: 'Equipe diversa colaborando com tecnologia digital em escritório moderno',
-  },
-  {
-    titulo: 'Desenvolvimento e funcionamento',
-    hasImage: true,
-    imageSrc:
-      'https://images.unsplash.com/photo-1550439062-609e1531270e?auto=format&fit=crop&w=900&q=80',
-    imageAlt: 'Desenvolvedor programando código-fonte em monitores escuros',
-  },
-  {
-    titulo: 'Acesso e distribuição',
-    hasImage: true,
-    imageSrc:
-      'https://images.pexels.com/photos/5725466/pexels-photo-5725466.jpeg?auto=compress&cs=tinysrgb&w=900',
-    imageAlt: 'Pessoa utilizando notebook para acesso digital conectado',
-  },
-  {
-    titulo: 'Dados e propriedade intelectual',
-    hasImage: true,
-    imageSrc:
-      'https://images.unsplash.com/photo-1529148482759-b35b25c5f217?auto=format&fit=crop&w=900&q=80',
-    imageAlt: 'Biblioteca moderna organizada representando conhecimento estruturado e arquivos',
-  },
-  {
-    titulo: 'Privacidade e segurança',
-    hasImage: true,
-    imageSrc:
-      'https://images.pexels.com/photos/4973899/pexels-photo-4973899.jpeg?auto=compress&cs=tinysrgb&w=900',
-    imageAlt: 'Notebook exibindo ícone de cadeado digital de segurança e privacidade',
-  },
+const GRANDES_AREAS_IMAGES = [
+  'https://images.unsplash.com/photo-1508791290064-c27cc1ef7a9a?auto=format&fit=crop&w=900&q=80',
+  'https://images.pexels.com/photos/37730211/pexels-photo-37730211/free-photo-of-close-up-of-a-blue-server-rack-in-datacenter.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+  'https://images.pexels.com/photos/8344741/pexels-photo-8344741.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.unsplash.com/photo-1550439062-609e1531270e?auto=format&fit=crop&w=900&q=80',
+  'https://images.pexels.com/photos/5725466/pexels-photo-5725466.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.unsplash.com/photo-1529148482759-b35b25c5f217?auto=format&fit=crop&w=900&q=80',
+  'https://images.pexels.com/photos/4973899/pexels-photo-4973899.jpeg?auto=compress&cs=tinysrgb&w=900',
 ];
 
-const GRAFICOS_HOME: { titulo: string; slices: GraficoPizzaSlice[] }[] = [
-  {
-    titulo: 'Emissão de carbono',
-    slices: [
-      { label: 'Energia', percent: 34, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Indústria', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Agropecuária', percent: 24, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-      { label: 'Transportes', percent: 15, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
-    ],
-  },
-  {
-    titulo: 'Consumo de energia',
-    slices: [
-      { label: 'Indústria', percent: 42, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Residencial', percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Comercial', percent: 21, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-      { label: 'TI e outros', percent: 10, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
-    ],
-  },
-  {
-    titulo: 'Consumo de água',
-    slices: [
-      { label: 'Agricultura', percent: 72, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
-      { label: 'Indústria', percent: 16, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
-      { label: 'Uso urbano', percent: 12, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
-    ],
-  },
+const DONUT_META: { percent: number; color: string; legendBgClass: string; darkText?: boolean }[][] = [
+  [
+    { percent: 34, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 24, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+    { percent: 15, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+  ],
+  [
+    { percent: 42, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 27, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 21, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+    { percent: 10, color: 'var(--cta-05)', legendBgClass: 'bg-[var(--cta-05)]', darkText: true },
+  ],
+  [
+    { percent: 72, color: 'var(--cta-60)', legendBgClass: 'bg-[var(--cta-60)]' },
+    { percent: 16, color: 'var(--cta-40)', legendBgClass: 'bg-[var(--cta-40)]' },
+    { percent: 12, color: 'var(--cta-20)', legendBgClass: 'bg-[var(--cta-20)]', darkText: true },
+  ],
 ];
 
-const CURADORIA_ETAPAS = [
-  {
-    titulo: 'Origem',
-    descricao: 'Artigos científicos, relatórios oficiais e bases públicas',
-    icon: (
-      <svg viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
-        <path
-          d="M16 14H45L59 28V63H16V14Z"
-          stroke="#030024"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M44 14V29H59M26 40H49M26 51H43" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    titulo: 'Atualidade',
-    descricao: 'Priorização de dados recentes e histórico anual',
-    icon: (
-      <svg viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
-        <circle cx="38.5" cy="38.5" r="27" stroke="#030024" strokeWidth="6.5" />
-        <path d="M38.5 22V39L50 46" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    titulo: 'Relevância',
-    descricao: 'Métricas de impacto ambiental, social e governança',
-    icon: (
-      <svg viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
-        <path d="M16 58V40M31 58V28M46 58V34M61 58V19" stroke="#030024" strokeWidth="7" strokeLinecap="round" />
-        <path d="M12 63H65" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    titulo: 'Verificação',
-    descricao: 'Checagem cruzada e sinalização de dados omitidos',
-    icon: (
-      <svg viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
-        <path
-          d="M38.5 11L62 21V37C62 51.5 52 61.2 38.5 66C25 61.2 15 51.5 15 37V21L38.5 11Z"
-          stroke="#030024"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M27.5 39L35.5 47L50.5 31" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
+const CURADORIA_ICONS = [
+  <svg key="origem" viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
+    <path
+      d="M16 14H45L59 28V63H16V14Z"
+      stroke="#030024"
+      strokeWidth="6.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M44 14V29H59M26 40H49M26 51H43" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>,
+  <svg key="atualidade" viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
+    <circle cx="38.5" cy="38.5" r="27" stroke="#030024" strokeWidth="6.5" />
+    <path d="M38.5 22V39L50 46" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>,
+  <svg key="relevancia" viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
+    <path d="M16 58V40M31 58V28M46 58V34M61 58V19" stroke="#030024" strokeWidth="7" strokeLinecap="round" />
+    <path d="M12 63H65" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" />
+  </svg>,
+  <svg key="verificacao" viewBox="0 0 77 77" width="77" height="77" fill="none" className="block size-full" aria-hidden="true">
+    <path
+      d="M38.5 11L62 21V37C62 51.5 52 61.2 38.5 66C25 61.2 15 51.5 15 37V21L38.5 11Z"
+      stroke="#030024"
+      strokeWidth="6.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M27.5 39L35.5 47L50.5 31" stroke="#030024" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>,
 ];
 
 type HomePageProps = {
@@ -157,6 +77,18 @@ type HomePageProps = {
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
+
+  const graficosHome: { titulo: string; slices: GraficoPizzaSlice[] }[] = t.home.donuts.map(
+    (donut, dIdx) => ({
+      titulo: donut.titulo,
+      slices: DONUT_META[dIdx].map((meta, sIdx) => ({
+        ...meta,
+        label: donut.slices[sIdx],
+      })),
+    })
+  );
+
   return (
     <div className="flex flex-col gap-[64px] items-center w-full overflow-x-hidden">
       {/* Hero Section */}
@@ -193,16 +125,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     Transparênc.IA
                   </h1>
                   <div className="font-inter font-normal text-[length:var(--size-small)] leading-normal">
-                    <p className="mb-0">
-                      Portal de transparência de informações sobre modelos de inteligências artificiais,
-                    </p>
-                    <p>
-                      focado na disponibilização de dados precisos sobre as tecnologias.
-                    </p>
+                    <p className="mb-0">{t.home.subtitleLine1}</p>
+                    <p>{t.home.subtitleLine2}</p>
                   </div>
                 </div>
                 <p className="font-inter font-normal text-[24px] sm:text-[28px] lg:text-[length:var(--size-h5)] max-w-[782px]">
-                  No portal você poderá navegar por entre os modelos de inteligências artificiais, podendo analisar os seus dados e compará-las.
+                  {t.home.heroLead}
                 </p>
               </div>
 
@@ -216,7 +144,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   className="bg-[var(--cta-70)] inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[length:var(--size-p)] text-white whitespace-nowrap hover:opacity-90 transition-opacity"
                   data-name="CTA"
                 >
-                  <span>Comparar modelos</span>
+                  <span>{t.home.ctaCompare}</span>
                 </a>
                 <a
                   href="/modelos"
@@ -227,7 +155,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   className="border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:bg-[var(--cta-05)] transition-colors"
                   data-name="CTA"
                 >
-                  <span>Ver todos os modelos</span>
+                  <span>{t.home.ctaAllModels}</span>
                 </a>
               </div>
             </div>
@@ -239,7 +167,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
           <a
             href="#modelos"
-            aria-label="Rolar para Grandes Áreas"
+            aria-label={t.home.scrollToAreas}
             className="flex items-center justify-center size-[48px] mt-2 cursor-pointer hover:opacity-80 transition-opacity"
           >
             <div className="rotate-90">
@@ -258,16 +186,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* Grandes Áreas Grid */}
       <section
         id="modelos"
-        aria-label="Grandes áreas"
+        aria-label={t.home.grandesAreasLabel}
         className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[64px]"
       >
         <div className="flex flex-wrap gap-[24px] lg:gap-[36px] items-center justify-center w-full">
-          {GRANDES_AREAS.map((area, idx) => (
+          {t.home.grandesAreas.map((area, idx) => (
             <GrandeAreaCard
               key={idx}
               titulo={area.titulo}
-              hasImage={area.hasImage}
-              imageSrc={area.imageSrc}
+              hasImage
+              imageSrc={GRANDES_AREAS_IMAGES[idx]}
               imageAlt={area.imageAlt}
               onClick={() => onNavigate('/modelos')}
             />
@@ -283,38 +211,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       >
         <div className="flex items-center w-full">
           <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-            Dados globais
+            {t.home.dadosGlobaisTitle}
           </h2>
         </div>
 
         <div className="flex flex-col gap-[36px] items-start w-full">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[24px] lg:gap-[36px] w-full justify-items-center">
-            <GrandeNumero
-              numero="R$ 195 bi"
-              legenda="Custo de operação e manutenção"
-              legendaSize="p"
-            />
-            <GrandeNumero
-              numero="R$ 2,2 tri"
-              legenda="Custo de hardware e infraestrutura"
-              legendaSize="p"
-            />
-            <GrandeNumero
-              numero="R$ 550 mi"
-              legenda="Custo de treinamento"
-              legendaSize="p"
-            />
-            <GrandeNumero
-              numero="R$ 1,4 tri"
-              legenda="Investimento privado global em IA"
-              legendaSize="p"
-            />
+            {t.home.kpis.map((kpi, idx) => (
+              <GrandeNumero
+                key={idx}
+                numero={kpi.numero}
+                legenda={kpi.legenda}
+                legendaSize="p"
+              />
+            ))}
           </div>
 
           <div className="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-12 lg:gap-4 w-full">
-            {GRAFICOS_HOME.map((grafico) => (
+            {graficosHome.map((grafico, idx) => (
               <GraficoPizza
-                key={grafico.titulo}
+                key={idx}
                 titulo={grafico.titulo}
                 slices={grafico.slices}
               />
@@ -324,7 +240,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           <div className="flex flex-col items-end w-full">
             <Cta
               propriedade1="Texto"
-              texto="Ver todos os dados"
+              texto={t.home.ctaAllData}
               onClick={() => onNavigate('/dados')}
             />
           </div>
@@ -339,7 +255,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       >
         <div className="flex items-center w-full">
           <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-            Fontes
+            {t.home.fontesTitle}
           </h2>
         </div>
 
@@ -348,7 +264,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         <div className="flex flex-col items-end w-full">
           <Cta
             propriedade1="Texto"
-            texto="Ver todas as fontes"
+            texto={t.home.ctaAllSources}
             onClick={() => onNavigate('/fontes')}
           />
         </div>
@@ -362,7 +278,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         <div className="flex flex-col lg:flex-row gap-[36px] items-start w-full">
           <div className="relative rounded-[20px] shrink-0 size-[260px] sm:size-[319px] overflow-hidden">
             <img
-              alt="Jovem equipe de design e pesquisa colaborando com notebooks e documentos"
+              alt={t.home.iniciativaImgAlt}
               src="https://images.pexels.com/photos/4623107/pexels-photo-4623107.jpeg?auto=compress&cs=tinysrgb&w=900"
               loading="lazy"
               className="absolute inset-0 size-full object-cover pointer-events-none rounded-[20px]"
@@ -371,17 +287,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
           <div className="flex flex-1 flex-col gap-[28px] lg:gap-[36px] items-start min-w-0 w-full">
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-              A iniciativa
+              {t.home.iniciativaTitle}
             </h2>
             <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-[var(--text-dark)] w-full">
-              <p>
-                O Transparênc.IA é um portal de acesso às informações sobre as inteligências artificiais. A organização tem como propósito oferecer a transparência de dados importantes relacionados a essas ferramentas, para que os usuários possam fazer o balanço crítico das IAs que utilizam. Por meio de pesquisas intensas, a iniciativa busca apresentar as informações de maneira coerente e com clareza.
-              </p>
+              <p>{t.home.iniciativaBody}</p>
             </div>
             <div className="flex flex-col items-end justify-center w-full">
               <Cta
                 propriedade1="Texto"
-                texto="Sobre a iniciativa"
+                texto={t.home.ctaAbout}
                 onClick={() => onNavigate('/sobre')}
               />
             </div>
@@ -393,16 +307,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="flex flex-col gap-[48px] items-center w-full max-w-[1440px] px-4 sm:px-8 xl:px-[64px]">
         <div className="flex items-center w-full">
           <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-            Valores
+            {t.home.valoresTitle}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px] lg:gap-[36px] w-full max-w-[1338px]">
-          {VALORES_DATA.map((valor) => (
+          {VALORES_DATA.map((valor, idx) => (
             <ValoresCard
-              key={valor.titulo}
-              titulo={valor.titulo}
-              descricao={valor.descricao}
+              key={idx}
+              titulo={t.home.valores[idx]?.titulo ?? valor.titulo}
+              descricao={t.home.valores[idx]?.descricao ?? valor.descricao}
               icon={valor.icon}
             />
           ))}
@@ -414,18 +328,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         <div className="flex flex-col-reverse lg:flex-row gap-[36px] items-center lg:items-start w-full">
           <div className="flex flex-1 flex-col gap-[28px] lg:gap-[36px] items-start min-w-0 w-full">
             <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-              De onde vem os dados
+              {t.home.origemDadosTitle}
             </h2>
             <div className="font-inter font-normal leading-normal text-[18px] lg:text-[length:var(--size-p)] text-[var(--text-dark)] w-full">
-              <p>
-                Como um dos principais objetivos da iniciativa é oferecer dados claros e totalmente transparentes, as informações contidas no site são originárias de pesquisas intensas e confiáveis. Assim, os dados obtidos vêm de portais focados em assuntos de tecnologias, artigos científicos e de descrições dadas pelas empresas de IA.
-              </p>
+              <p>{t.home.origemDadosBody}</p>
             </div>
           </div>
 
           <div className="relative rounded-full shrink-0 size-[200px] sm:size-[238.842px] overflow-hidden">
             <img
-              alt="Visualização de grafo de rede com linhas e nós luminosos em azul índigo"
+              alt={t.home.origemDadosImgAlt}
               src="https://images.unsplash.com/photo-1644088379091-d574269d422f?auto=format&fit=crop&w=900&q=80"
               loading="lazy"
               className="absolute inset-0 size-full object-cover pointer-events-none rounded-full"
@@ -438,16 +350,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="flex flex-col gap-[48px] items-start w-full max-w-[1440px] px-4 sm:px-8 xl:px-[64px]">
         <div className="flex items-center w-full">
           <h2 className="font-inter font-bold leading-normal text-[length:var(--size-h6)] text-[var(--cta-90)]">
-            Curadoria
+            {t.home.curadoriaTitle}
           </h2>
         </div>
 
         <div className="flex flex-col xl:flex-row items-center justify-between gap-4 xl:gap-0 w-full">
-          {CURADORIA_ETAPAS.map((etapa, idx) => (
-            <React.Fragment key={etapa.titulo}>
+          {t.home.curadoria.map((etapa, idx) => (
+            <React.Fragment key={idx}>
               <GrandeNumero
                 propriedade1="Variante 2"
-                icon={etapa.icon}
+                icon={CURADORIA_ICONS[idx]}
                 legenda={
                   <>
                     <strong className="font-bold">{etapa.titulo}</strong>
@@ -456,7 +368,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   </>
                 }
               />
-              {idx < CURADORIA_ETAPAS.length - 1 && (
+              {idx < t.home.curadoria.length - 1 && (
                 <div className="flex items-center justify-center shrink-0 xl:h-[22.268px] xl:w-[8.229px]">
                   <div className="xl:-rotate-90">
                     <img

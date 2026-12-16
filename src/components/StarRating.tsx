@@ -1,27 +1,29 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Cta } from './Cta';
 
 export const StarRating: React.FC = () => {
+  const { t } = useLanguage();
   const [rating, setRating] = useState<number>(3);
   const [submitted, setSubmitted] = useState<boolean>(false);
 
   return (
     <section
       className="bg-[#d6d5e8] w-full"
-      aria-label="Avaliação de experiência"
+      aria-label={t.starRating.sectionLabel}
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 xl:px-[64px] py-[40px]">
         <div className="flex flex-col lg:flex-row items-start lg:items-start justify-between gap-6 w-full">
           <div className="flex flex-col gap-[24px] items-start justify-center">
             <h2 className="font-inria font-normal leading-normal text-[28px] sm:text-[36px] text-[var(--cta-90)] text-left">
-              Como foi sua experiência com essa tela?
+              {t.starRating.title}
             </h2>
             <p className="font-inter font-normal leading-[22px] text-[var(--text-dark)] text-[length:var(--size-body-md)] tracking-[0px] max-w-[520px]">
-              A nota é sobre a busca e a navegação, não sobre as soluções listadas. Depois de escolher, você pode explicar o motivo, se quiser.
+              {t.starRating.description}
             </p>
           </div>
 
-          <div className="flex gap-[12.316px] items-center shrink-0" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
+          <div className="flex gap-[12.316px] items-center shrink-0" role="radiogroup" aria-label={t.starRating.radioGroupLabel}>
             {[1, 2, 3, 4, 5].map((starIndex) => {
               const isFilled = starIndex <= rating;
               return (
@@ -30,7 +32,7 @@ export const StarRating: React.FC = () => {
                   type="button"
                   role="radio"
                   aria-checked={rating === starIndex}
-                  aria-label={`${starIndex} ${starIndex === 1 ? 'estrela' : 'estrelas'}`}
+                  aria-label={`${starIndex} ${starIndex === 1 ? t.starRating.starSingular : t.starRating.starPlural}`}
                   onClick={() => {
                     setRating(starIndex);
                     setSubmitted(false);
@@ -53,12 +55,12 @@ export const StarRating: React.FC = () => {
         <div className="flex items-center justify-end gap-4 w-full">
           {submitted && (
             <span className="font-inter text-[14px] text-[var(--cta-90)]">
-              Avaliação registrada ({rating}/5). Obrigado!
+              {t.starRating.submitted(rating)}
             </span>
           )}
           <Cta
             propriedade1="Preenchido (escuro)"
-            texto="Enviar avaliação"
+            texto={t.starRating.submitButton}
             onClick={() => setSubmitted(true)}
           />
         </div>

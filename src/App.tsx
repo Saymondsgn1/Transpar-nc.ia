@@ -10,6 +10,7 @@ import { ModelosPage } from './pages/ModelosPage';
 import { SobrePage } from './pages/SobrePage';
 
 import { MODELOS_DETALHES } from './data/modelosDetalhes';
+import { LanguageProvider } from './i18n/LanguageProvider';
 
 function normalizePath(pathname: string): string {
   if (pathname === '/sobre' || pathname === '/sobre/') return '/sobre';
@@ -81,32 +82,34 @@ export function App() {
   }, []);
 
   return (
-    <div
-      id="top"
-      className="min-h-screen bg-[var(--superfice)] text-[var(--text-dark)] flex flex-col"
-    >
-      <Header currentPath={currentPath} onNavigate={navigate} />
+    <LanguageProvider>
+      <div
+        id="top"
+        className="min-h-screen bg-[var(--superfice)] text-[var(--text-dark)] flex flex-col"
+      >
+        <Header currentPath={currentPath} onNavigate={navigate} />
 
-      <main className="pt-[67px] flex-1 w-full">
-        {currentPath === '/sobre' && <SobrePage />}
-        {currentPath === '/dados' && <DadosGlobaisPage onNavigate={navigate} />}
-        {currentPath === '/modelos' && <ModelosPage onNavigate={navigate} />}
-        {currentPath.startsWith('/modelos/') && (
-          <ModeloAbertoPage
-            key={currentPath}
-            modelId={currentPath.replace('/modelos/', '')}
-            onNavigate={navigate}
-          />
-        )}
-        {currentPath === '/comparar' && (
-          <CompararModelosPage key={compareLeftId} initialLeftId={compareLeftId} />
-        )}
-        {currentPath === '/fontes' && <FontesPage />}
-        {currentPath === '/' && <HomePage onNavigate={navigate} />}
-      </main>
+        <main className="pt-[67px] flex-1 w-full">
+          {currentPath === '/sobre' && <SobrePage />}
+          {currentPath === '/dados' && <DadosGlobaisPage onNavigate={navigate} />}
+          {currentPath === '/modelos' && <ModelosPage onNavigate={navigate} />}
+          {currentPath.startsWith('/modelos/') && (
+            <ModeloAbertoPage
+              key={currentPath}
+              modelId={currentPath.replace('/modelos/', '')}
+              onNavigate={navigate}
+            />
+          )}
+          {currentPath === '/comparar' && (
+            <CompararModelosPage key={compareLeftId} initialLeftId={compareLeftId} />
+          )}
+          {currentPath === '/fontes' && <FontesPage />}
+          {currentPath === '/' && <HomePage onNavigate={navigate} />}
+        </main>
 
-      <Footer onNavigate={navigate} />
-    </div>
+        <Footer onNavigate={navigate} />
+      </div>
+    </LanguageProvider>
   );
 }
 

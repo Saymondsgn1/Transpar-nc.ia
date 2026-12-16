@@ -1,19 +1,32 @@
 import React, { useMemo, useState } from 'react';
 import { CardDeModelo } from '../components/CardDeModelo';
-import { MODELOS_CATALOGO, type ModeloCatalogo } from '../data/modelos';
+import { MODELOS_CATALOGO, type ModeloCatalogo, type SetorModelo } from '../data/modelos';
+import { useLanguage } from '../i18n/LanguageContext';
+import { MODEL_SHORT_DESC_I18N } from '../i18n/dataTranslations';
 
-const FILTER_OPTIONS_1 = ['Todos os setores', 'Geral', 'Saúde', 'Educação', 'Justiça', 'Finanças'];
-const FILTER_OPTIONS_2 = ['Mais recentes', 'Mais transparentes', 'Ordem alfabética'];
+type SetorFilterKey = '' | 'all' | SetorModelo;
+type SortKey = '' | 'recent' | 'transparent' | 'alpha';
 
-type FiltroProps = {
+type DropdownOption<T extends string> = {
+  key: T;
   label: string;
-  value: string;
-  options: string[];
-  onChange: (value: string) => void;
 };
 
-const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange }) => {
+type FiltroProps<T extends string> = {
+  label: string;
+  value: T;
+  options: DropdownOption<T>[];
+  onChange: (value: T) => void;
+};
+
+function FiltroDropdown<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: FiltroProps<T>) {
   const [open, setOpen] = useState(false);
+  const selectedLabel = options.find((o) => o.key === value)?.label ?? label;
 
   return (
     <div className="relative">
@@ -26,7 +39,7 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
         data-name="Filtro"
       >
         <span className="font-inter font-semibold leading-normal text-[12px] text-[#030024] whitespace-nowrap">
-          {value || label}
+          {selectedLabel}
         </span>
         <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
           <img
@@ -45,18 +58,18 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
           className="absolute left-0 top-[38px] z-20 min-w-[170px] bg-[var(--superfice)] border border-[#030024]/20 rounded-[8px] py-1 shadow-lg"
         >
           {options.map((opt) => (
-            <li key={opt}>
+            <li key={opt.key}>
               <button
                 type="button"
                 role="option"
-                aria-selected={value === opt}
+                aria-selected={value === opt.key}
                 onClick={() => {
-                  onChange(opt);
+                  onChange(opt.key);
                   setOpen(false);
                 }}
                 className="w-full text-left px-3 py-1.5 font-inter text-[12px] text-[var(--text-dark)] hover:bg-[var(--card)] cursor-pointer"
               >
-                {opt}
+                {opt.label}
               </button>
             </li>
           ))}
@@ -64,14 +77,14 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
       )}
     </div>
   );
-};
+}
 
-function sortModelos(list: ModeloCatalogo[], sortBy: string): ModeloCatalogo[] {
+function sortModelos(list: ModeloCatalogo[], sortBy: SortKey): ModeloCatalogo[] {
   const copy = [...list];
-  if (sortBy === 'Mais transparentes') {
+  if (sortBy === 'transparent') {
     return copy.sort((a, b) => b.transparenciaScore - a.transparenciaScore);
   }
-  if (sortBy === 'Ordem alfabética') {
+  if (sortBy === 'alpha') {
     return copy.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   }
   return copy.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
@@ -82,26 +95,53 @@ type ModelosPageProps = {
 };
 
 export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
+  const { locale, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSetor, setSelectedSetor] = useState('');
-  const [selectedSort, setSelectedSort] = useState('');
+  const [selectedSetor, setSelectedSetor] = useState<SetorFilterKey>('');
+  const [selectedSort, setSelectedSort] = useState<SortKey>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  const sectorOptions: DropdownOption<SetorFilterKey>[] = [
+    { key: 'all', label: t.modelos.allSectors },
+    { key: 'Geral', label: t.modelos.sectors.Geral },
+    { key: 'Saúde', label: t.modelos.sectors.Saúde },
+    { key: 'Educação', label: t.modelos.sectors.Educação },
+    { key: 'Justiça', label: t.modelos.sectors.Justiça },
+    { key: 'Finanças', label: t.modelos.sectors.Finanças },
+  ];
+
+  const sortOptions: DropdownOption<SortKey>[] = [
+    { key: 'recent', label: t.modelos.sortOptions.recent },
+    { key: 'transparent', label: t.modelos.sortOptions.transparent },
+    { key: 'alpha', label: t.modelos.sortOptions.alpha },
+  ];
+
+  const getLocalizedDesc = (modelo: ModeloCatalogo) =>
+    locale === 'pt'
+      ? modelo.descricao
+      : (MODEL_SHORT_DESC_I18N[locale][modelo.id] ?? modelo.descricao);
 
   const filteredAll = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const filtered = MODELOS_CATALOGO.filter((m) => {
       const matchesSetor =
-        !selectedSetor || selectedSetor === 'Todos os setores' || m.setor === selectedSetor;
+        !selectedSetor || selectedSetor === 'all' || m.setor === selectedSetor;
+      const localizedDesc =
+        locale === 'pt'
+          ? m.descricao
+          : (MODEL_SHORT_DESC_I18N[locale][m.id] ?? m.descricao);
+      const localizedSector = t.modelos.sectors[m.setor];
       const matchesQuery =
         !q ||
         m.nome.toLowerCase().includes(q) ||
         m.empresa.toLowerCase().includes(q) ||
         m.setor.toLowerCase().includes(q) ||
-        m.descricao.toLowerCase().includes(q);
+        localizedSector.toLowerCase().includes(q) ||
+        localizedDesc.toLowerCase().includes(q);
       return matchesSetor && matchesQuery;
     });
     return sortModelos(filtered, selectedSort);
-  }, [searchQuery, selectedSetor, selectedSort]);
+  }, [locale, searchQuery, selectedSetor, selectedSort, t.modelos.sectors]);
 
   const recentModelos = useMemo(
     () => filteredAll.filter((m) => m.recente),
@@ -116,11 +156,11 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
       {/* Header + Search + Filters */}
       <section className="flex flex-col gap-[24px] items-start w-full">
         <h1 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[28px] lg:text-[length:var(--size-h5)] w-full">
-          Modelos
+          {t.modelos.title}
         </h1>
 
         <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[18px] lg:text-[length:var(--size-p)] w-full whitespace-pre-wrap break-words">
-          O site contém um banco de modelos de IA, em que é possível acessar as suas informações. Acesse os modelos e descubra os dados que deseja sobre as inteligências artificiais.
+          {t.modelos.intro}
         </p>
 
         {/* Search Input */}
@@ -129,8 +169,8 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquise por modelo"
-            aria-label="Pesquise por modelo"
+            placeholder={t.modelos.searchPlaceholder}
+            aria-label={t.modelos.searchPlaceholder}
             className="w-full bg-transparent outline-none font-inter font-normal italic leading-normal text-[16px] sm:text-[20px] text-[var(--text-dark)] placeholder:italic placeholder:text-[var(--text-muted)]"
           />
           <div className="relative shrink-0 size-[28px] sm:size-[36px]" data-name="akar-icons:search">
@@ -158,20 +198,20 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
                 />
               </div>
               <span className="font-inter font-bold leading-normal text-[#030024] text-[length:var(--size-small)] whitespace-nowrap">
-                Filtros:
+                {t.modelos.filtersLabel}
               </span>
             </div>
 
             <FiltroDropdown
-              label="Setor"
+              label={t.modelos.sectorPlaceholder}
               value={selectedSetor}
-              options={FILTER_OPTIONS_1}
+              options={sectorOptions}
               onChange={setSelectedSetor}
             />
             <FiltroDropdown
-              label="Ordenar por"
+              label={t.modelos.sortPlaceholder}
               value={selectedSort}
-              options={FILTER_OPTIONS_2}
+              options={sortOptions}
               onChange={setSelectedSort}
             />
           </div>
@@ -180,7 +220,7 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              aria-label="Visualização em grade"
+              aria-label={t.modelos.gridViewLabel}
               aria-pressed={viewMode === 'grid'}
               className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
                 viewMode === 'grid' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
@@ -198,7 +238,7 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              aria-label="Visualização em lista"
+              aria-label={t.modelos.listViewLabel}
               aria-pressed={viewMode === 'list'}
               className={`relative shrink-0 size-[24px] cursor-pointer transition-opacity ${
                 viewMode === 'list' ? 'opacity-100' : 'opacity-45 hover:opacity-75'
@@ -221,7 +261,7 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
       {/* Recentes (8 cards) */}
       <section className="flex flex-col gap-[48px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Recentes
+          {t.modelos.recentTitle}
         </h2>
         <div
           className={
@@ -235,9 +275,10 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
               key={`recent-${modelo.id}`}
               viewMode={viewMode}
               nome={modelo.nome}
+              datePrefix={t.modelos.launchedOn}
               dataLancamento={modelo.dataLancamento}
-              setor={modelo.setor}
-              descricao={modelo.descricao}
+              setor={t.modelos.sectors[modelo.setor]}
+              descricao={getLocalizedDesc(modelo)}
               transparencia={modelo.transparencia}
               imagem={modelo.logo}
               imagemAlt={modelo.logoAlt}
@@ -251,7 +292,7 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
       {/* Todos (16 cards) */}
       <section className="flex flex-col gap-[48px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Todos
+          {t.modelos.allTitle}
         </h2>
         <div
           className={
@@ -265,9 +306,10 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
               key={modelo.id}
               viewMode={viewMode}
               nome={modelo.nome}
+              datePrefix={t.modelos.launchedOn}
               dataLancamento={modelo.dataLancamento}
-              setor={modelo.setor}
-              descricao={modelo.descricao}
+              setor={t.modelos.sectors[modelo.setor]}
+              descricao={getLocalizedDesc(modelo)}
               transparencia={modelo.transparencia}
               imagem={modelo.logo}
               imagemAlt={modelo.logoAlt}

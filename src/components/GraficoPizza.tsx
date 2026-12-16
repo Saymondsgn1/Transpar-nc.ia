@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
+import { useLanguage } from '../i18n/LanguageContext';
 import { EChart } from './EChart';
 
 export type GraficoPizzaSlice = {
@@ -44,6 +45,7 @@ export const GraficoPizza: React.FC<GraficoPizzaProps> = ({
   slices = DEFAULT_SLICES,
   className,
 }) => {
+  const { t } = useLanguage();
   const option = useMemo<EChartsCoreOption>(() => {
     return {
       animation: true,
@@ -122,7 +124,7 @@ export const GraficoPizza: React.FC<GraficoPizzaProps> = ({
           <EChart
             option={option}
             className="size-[204px]"
-            ariaLabel={`Gráfico de rosca: ${titulo}`}
+            ariaLabel={t.modeloAberto.donutChartAria(titulo)}
           />
         </div>
 

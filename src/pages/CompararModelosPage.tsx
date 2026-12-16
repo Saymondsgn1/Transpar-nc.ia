@@ -8,6 +8,9 @@ import {
   type ModeloDetalhe,
   type QAItem,
 } from '../data/modelosDetalhes';
+import { useLanguage } from '../i18n/LanguageContext';
+import type { TranslationSchema } from '../i18n/translations';
+import { localizeModeloDetalhe, MODEL_SHORT_DESC_I18N } from '../i18n/dataTranslations';
 
 const LEFT_COLOR = '#09006b';
 const RIGHT_COLOR = '#ca7a1e';
@@ -77,42 +80,14 @@ const AREA_ICONS: Record<CompareAreaKey, React.ReactNode> = {
   ),
 };
 
-const COMPARISON_AREAS: { key: CompareAreaKey; title: string; chips: string[] }[] = [
-  {
-    key: 'ambiental',
-    title: 'Impacto ambiental e sustentabilidade',
-    chips: ['Emissão de CO₂ por prompt', 'Consumo elétrico', 'Consumo hídrico'],
-  },
-  {
-    key: 'acesso',
-    title: 'Acesso e distribuição',
-    chips: ['Gratuidade', 'Funcionalidade', 'Planos'],
-  },
-  {
-    key: 'recursos',
-    title: 'Recursos e infraestrutura',
-    chips: ['Energia limpa', 'Data centers', 'Reposição hídrica'],
-  },
-  {
-    key: 'dados',
-    title: 'Dados e propriedade intelectual',
-    chips: ['Treinamento ético?', 'Webscraping', 'Conversas no treino'],
-  },
-  {
-    key: 'resultados',
-    title: 'Resultados e desempenho',
-    chips: ['Precisão', 'Alucinações', 'Mercado de trabalho'],
-  },
-  {
-    key: 'desenvolvimento',
-    title: 'Desenvolvimento e funcionamento',
-    chips: ['Multimodalidade', 'Janela de contexto', 'Multi-agentes'],
-  },
-  {
-    key: 'ods',
-    title: 'ODS que se alinha',
-    chips: ['ODS Sociais', 'ODS Ambientais', 'Parcerias (ONU)'],
-  },
+const COMPARISON_AREA_KEYS: CompareAreaKey[] = [
+  'ambiental',
+  'acesso',
+  'recursos',
+  'dados',
+  'resultados',
+  'desenvolvimento',
+  'ods',
 ];
 
 function parseMetricNumber(raw?: string): number | null {
@@ -230,6 +205,7 @@ const GroupedBarChartCard: React.FC<GroupedBarChartCardProps> = ({
   rightRawLabels,
   unit,
 }) => {
+  const { t } = useLanguage();
   const option = useMemo<EChartsCoreOption>(() => {
     const numericAll = [...leftValues, ...rightValues].filter(
       (v): v is number => v !== null && Number.isFinite(v)
@@ -265,8 +241,8 @@ const GroupedBarChartCard: React.FC<GroupedBarChartCardProps> = ({
           const cat = first?.name ?? '';
           return [
             `<div style="font-weight:700;margin-bottom:4px;">${cat}</div>`,
-            `<div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${LEFT_COLOR};"></span>${leftName}: <b>${leftRawLabels[idx] ?? 'Não declarado'}</b></div>`,
-            `<div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${RIGHT_COLOR};"></span>${rightName}: <b>${rightRawLabels[idx] ?? 'Não declarado'}</b></div>`,
+            `<div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${LEFT_COLOR};"></span>${leftName}: <b>${leftRawLabels[idx] ?? t.modeloAberto.notDeclared}</b></div>`,
+            `<div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${RIGHT_COLOR};"></span>${rightName}: <b>${rightRawLabels[idx] ?? t.modeloAberto.notDeclared}</b></div>`,
           ].join('');
         },
       },
@@ -334,7 +310,7 @@ const GroupedBarChartCard: React.FC<GroupedBarChartCardProps> = ({
         },
       ],
     };
-  }, [categories, leftName, leftRawLabels, leftValues, rightName, rightRawLabels, rightValues, unit]);
+  }, [categories, leftName, leftRawLabels, leftValues, rightName, rightRawLabels, rightValues, t.modeloAberto.notDeclared, unit]);
 
   return (
     <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[12px] items-start justify-between p-5 sm:p-[24px] rounded-[32px] w-full min-h-[420px]">
@@ -359,7 +335,7 @@ const GroupedBarChartCard: React.FC<GroupedBarChartCardProps> = ({
           <EChart
             option={option}
             className="size-full"
-            ariaLabel={`Comparativo de barras: ${title} (${leftName} vs ${rightName})`}
+            ariaLabel={t.comparar.barComparisonAria(title, leftName, rightName)}
           />
         </div>
       </div>
@@ -407,72 +383,87 @@ const ComparativeQATable: React.FC<{
   rightName: string;
   leftQA: QAItem[];
   rightQA: QAItem[];
-}> = ({ leftName, rightName, leftQA, rightQA }) => (
-  <div className="overflow-x-auto w-full rounded-[20px] border border-[#afafaf] border-solid bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)]">
-    <table className="w-full min-w-[600px] table-fixed border-collapse text-center">
-      <thead>
-        <tr className="bg-[var(--cta-10)]">
-          <th className="w-[46%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] border-r border-[#afafaf] text-left align-middle">
-            Critério
-          </th>
-          <th className="w-[27%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
-            <span className="inline-flex items-center justify-center gap-2">
-              <span style={{ backgroundColor: LEFT_COLOR }} className="size-3 rounded-full inline-block" />
-              {leftName}
-            </span>
-          </th>
-          <th className="w-[27%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] text-center align-middle">
-            <span className="inline-flex items-center justify-center gap-2">
-              <span style={{ backgroundColor: RIGHT_COLOR }} className="size-3 rounded-full inline-block" />
-              {rightName}
-            </span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {leftQA.map((item, idx) => {
-          const rightAnswer = rightQA[idx]?.a ?? 'Não declarado';
-          return (
-            <tr key={item.q} className="border-t border-[#afafaf]/40">
-              <td className="py-[16px] px-4 font-inter font-normal text-[16px] text-[var(--text-dark)] border-r border-[#afafaf] text-left align-middle">
-                {item.q}
-              </td>
-              <td className="py-[16px] px-4 font-inter font-bold text-[16px] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
-                {item.a}
-              </td>
-              <td className="py-[16px] px-4 font-inter font-bold text-[16px] text-[var(--text-dark)] text-center align-middle">
-                {rightAnswer}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
-);
+}> = ({ leftName, rightName, leftQA, rightQA }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="overflow-x-auto w-full rounded-[20px] border border-[#afafaf] border-solid bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)]">
+      <table className="w-full min-w-[600px] table-fixed border-collapse text-center">
+        <thead>
+          <tr className="bg-[var(--cta-10)]">
+            <th className="w-[46%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] border-r border-[#afafaf] text-left align-middle">
+              {t.comparar.criterionCol}
+            </th>
+            <th className="w-[27%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
+              <span className="inline-flex items-center justify-center gap-2">
+                <span style={{ backgroundColor: LEFT_COLOR }} className="size-3 rounded-full inline-block" />
+                {leftName}
+              </span>
+            </th>
+            <th className="w-[27%] py-[16px] px-4 font-inter font-bold text-[18px] lg:text-[20px] text-[var(--text-dark)] text-center align-middle">
+              <span className="inline-flex items-center justify-center gap-2">
+                <span style={{ backgroundColor: RIGHT_COLOR }} className="size-3 rounded-full inline-block" />
+                {rightName}
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {leftQA.map((item, idx) => {
+            const rightAnswer = rightQA[idx]?.a ?? t.modeloAberto.notDeclared;
+            return (
+              <tr key={idx} className="border-t border-[#afafaf]/40">
+                <td className="py-[16px] px-4 font-inter font-normal text-[16px] text-[var(--text-dark)] border-r border-[#afafaf] text-left align-middle">
+                  {item.q}
+                </td>
+                <td className="py-[16px] px-4 font-inter font-bold text-[16px] text-[var(--text-dark)] border-r border-[#afafaf] text-center align-middle">
+                  {item.a}
+                </td>
+                <td className="py-[16px] px-4 font-inter font-bold text-[16px] text-[var(--text-dark)] text-center align-middle">
+                  {rightAnswer}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+};
 
-function buildVerdict(left: ModeloDetalhe, right: ModeloDetalhe): string[] {
+function buildVerdict(
+  left: ModeloDetalhe,
+  right: ModeloDetalhe,
+  t: TranslationSchema
+): string[] {
+  const c = t.comparar;
   if (left.id === right.id) {
-    return [
-      `Você selecionou o mesmo modelo (${left.nome}) nos dois lados.`,
-      'Escolha um segundo modelo diferente para comparar.',
-    ];
+    return [c.sameModelLine1(left.nome), c.sameModelLine2];
   }
 
   const lines: string[] = [];
 
   if (left.metricasDeclaradas > right.metricasDeclaradas) {
     lines.push(
-      `${left.nome} é mais transparente (${left.metricasDeclaradas}/${left.metricasTotal} vs. ${right.metricasDeclaradas}/${right.metricasTotal} métricas)`
+      c.moreTransparent(
+        left.nome,
+        left.metricasDeclaradas,
+        left.metricasTotal,
+        right.metricasDeclaradas,
+        right.metricasTotal
+      )
     );
   } else if (right.metricasDeclaradas > left.metricasDeclaradas) {
     lines.push(
-      `${right.nome} é mais transparente (${right.metricasDeclaradas}/${right.metricasTotal} vs. ${left.metricasDeclaradas}/${left.metricasTotal} métricas)`
+      c.moreTransparent(
+        right.nome,
+        right.metricasDeclaradas,
+        right.metricasTotal,
+        left.metricasDeclaradas,
+        left.metricasTotal
+      )
     );
   } else {
-    lines.push(
-      `Empate em transparência (${left.metricasDeclaradas}/${left.metricasTotal} métricas declaradas)`
-    );
+    lines.push(c.transparencyTie(left.metricasDeclaradas, left.metricasTotal));
   }
 
   const leftClean = left.recursos.donut2.slices[0]?.percent ?? 0;
@@ -483,19 +474,19 @@ function buildVerdict(left: ModeloDetalhe, right: ModeloDetalhe): string[] {
   const rightSustScore = rightClean + rightWater;
 
   if (leftSustScore > rightSustScore) {
-    lines.push(`${left.nome} é mais sustentável`);
+    lines.push(c.moreSustainable(left.nome));
   } else if (rightSustScore > leftSustScore) {
-    lines.push(`${right.nome} é mais sustentável`);
+    lines.push(c.moreSustainable(right.nome));
   } else {
-    lines.push('Desempenho ambiental equivalente');
+    lines.push(c.equivalentSustainability);
   }
 
   const leftAcc = left.resultados.donut1.slices[0]?.percent ?? 0;
   const rightAcc = right.resultados.donut1.slices[0]?.percent ?? 0;
   if (leftAcc > rightAcc) {
-    lines.push(`${left.nome} tem maior precisão (${leftAcc}% vs. ${rightAcc}%)`);
+    lines.push(c.higherAccuracy(left.nome, leftAcc, rightAcc));
   } else if (rightAcc > leftAcc) {
-    lines.push(`${right.nome} tem maior precisão (${rightAcc}% vs. ${leftAcc}%)`);
+    lines.push(c.higherAccuracy(right.nome, rightAcc, leftAcc));
   }
 
   return lines;
@@ -508,6 +499,7 @@ type CompararModelosPageProps = {
 export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
   initialLeftId = 'gemini',
 }) => {
+  const { locale, t } = useLanguage();
   const [modelLeftId, setModelLeftId] = useState(initialLeftId);
   const [modelRightId, setModelRightId] = useState(
     initialLeftId === 'chatgpt' ? 'gemini' : 'chatgpt'
@@ -522,8 +514,14 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
     ods: false,
   });
 
-  const left = useMemo(() => getModeloDetalhe(modelLeftId), [modelLeftId]);
-  const right = useMemo(() => getModeloDetalhe(modelRightId), [modelRightId]);
+  const left = useMemo(
+    () => localizeModeloDetalhe(getModeloDetalhe(modelLeftId), locale),
+    [locale, modelLeftId]
+  );
+  const right = useMemo(
+    () => localizeModeloDetalhe(getModeloDetalhe(modelRightId), locale),
+    [locale, modelRightId]
+  );
   const leftCat = useMemo(
     () => MODELOS_CATALOGO.find((m) => m.id === left.id) ?? MODELOS_CATALOGO[0],
     [left.id]
@@ -533,7 +531,16 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
     [right.id]
   );
 
-  const verdictLines = useMemo(() => buildVerdict(left, right), [left, right]);
+  const leftDesc =
+    locale === 'pt'
+      ? leftCat.descricao
+      : (MODEL_SHORT_DESC_I18N[locale][leftCat.id] ?? leftCat.descricao);
+  const rightDesc =
+    locale === 'pt'
+      ? rightCat.descricao
+      : (MODEL_SHORT_DESC_I18N[locale][rightCat.id] ?? rightCat.descricao);
+
+  const verdictLines = useMemo(() => buildVerdict(left, right, t), [left, right, t]);
 
   const leftPct = Math.round((left.metricasDeclaradas / left.metricasTotal) * 100);
   const rightPct = Math.round((right.metricasDeclaradas / right.metricasTotal) * 100);
@@ -550,10 +557,10 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
       {/* Título e introdução */}
       <section className="flex flex-col gap-[24px] items-start leading-normal text-[var(--text-dark)] w-full">
         <h1 className="font-inter font-bold text-[28px] lg:text-[length:var(--size-h5)] w-full">
-          Comparação de modelos
+          {t.comparar.title}
         </h1>
         <p className="font-inter font-normal text-[18px] lg:text-[length:var(--size-p)] w-full break-words">
-          Selecione dois modelos de inteligência artificial para comparar lado a lado o nível de transparência, os impactos ambientais, o uso de recursos, a política de dados, o desempenho e o alinhamento aos Objetivos de Desenvolvimento Sustentável (ODS).
+          {t.comparar.intro}
         </p>
       </section>
 
@@ -565,7 +572,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
             <ModelSelector
               selectedId={left.id}
               onChange={setModelLeftId}
-              ariaLabel="Selecionar primeiro modelo"
+              ariaLabel={t.comparar.selectFirstModel}
               accentColor={LEFT_COLOR}
             />
             <div className="flex flex-col gap-[18px] items-center">
@@ -583,7 +590,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </h2>
                   <div className="flex gap-[24px] items-center justify-center">
                     <span className="font-inter font-semibold text-[12px] text-[#afafaf] whitespace-nowrap">
-                      Lançado em {left.dataLancamento}
+                      {t.comparar.launchedOn} {left.dataLancamento}
                     </span>
                     <span
                       className="border-[1.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] font-inter font-semibold text-[12px] text-[var(--cta-40)] whitespace-nowrap"
@@ -594,7 +601,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </div>
                 </div>
                 <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-[#030024] text-center max-w-[373px]">
-                  {leftCat.descricao}
+                  {leftDesc}
                 </p>
               </div>
             </div>
@@ -612,7 +619,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
             <ModelSelector
               selectedId={right.id}
               onChange={setModelRightId}
-              ariaLabel="Selecionar segundo modelo"
+              ariaLabel={t.comparar.selectSecondModel}
               accentColor={RIGHT_COLOR}
             />
             <div className="flex flex-col gap-[18px] items-center">
@@ -630,7 +637,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </h2>
                   <div className="flex gap-[24px] items-center justify-center">
                     <span className="font-inter font-semibold text-[12px] text-[#afafaf] whitespace-nowrap">
-                      Lançado em {right.dataLancamento}
+                      {t.comparar.launchedOn} {right.dataLancamento}
                     </span>
                     <span
                       className="border-[1.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] font-inter font-semibold text-[12px] text-[var(--cta-40)] whitespace-nowrap"
@@ -641,7 +648,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </div>
                 </div>
                 <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-[#030024] text-center max-w-[373px]">
-                  {rightCat.descricao}
+                  {rightDesc}
                 </p>
               </div>
             </div>
@@ -650,13 +657,13 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
 
         {/* Veredito */}
         <div className="flex flex-col font-inter font-normal gap-[12px] items-center leading-normal text-[var(--text-dark)] text-[length:var(--size-p)] text-center w-full">
-          <p>Veredito:</p>
+          <p>{t.comparar.verdictTitle}</p>
           <div
             className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[12px] items-center justify-center px-[24px] py-[24px] rounded-[24px] w-full max-w-[460px]"
             data-name="Grande número"
           >
-            {verdictLines.map((line) => (
-              <p key={line} className="w-full font-semibold text-[18px]">
+            {verdictLines.map((line, idx) => (
+              <p key={idx} className="w-full font-semibold text-[18px]">
                 {line}
               </p>
             ))}
@@ -667,7 +674,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
       {/* Comparação de transparência */}
       <section className="flex flex-col gap-[48px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Comparação de transparência
+          {t.comparar.transparencyComparisonTitle}
         </h2>
 
         <div className="flex flex-col gap-[32px] items-start w-full">
@@ -691,7 +698,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
             </div>
             <div className="flex items-center justify-end w-full">
               <span className="font-inter font-semibold text-[12px] text-[var(--text-dark)]">
-                {left.metricasDeclaradas}/{left.metricasTotal} métricas declaradas ({leftPct}%)
+                {t.comparar.declaredMetricsPct(left.metricasDeclaradas, left.metricasTotal, leftPct)}
               </span>
             </div>
           </div>
@@ -716,7 +723,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
             </div>
             <div className="flex items-center justify-end w-full">
               <span className="font-inter font-semibold text-[12px] text-[var(--text-dark)]">
-                {right.metricasDeclaradas}/{right.metricasTotal} métricas declaradas ({rightPct}%)
+                {t.comparar.declaredMetricsPct(right.metricasDeclaradas, right.metricasTotal, rightPct)}
               </span>
             </div>
           </div>
@@ -726,17 +733,18 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
       {/* Comparação de dados */}
       <section className="flex flex-col gap-[40px] items-start w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[length:var(--size-h6)]">
-          Comparação de dados
+          {t.comparar.dataComparisonTitle}
         </h2>
 
         <div className="flex flex-col gap-[24px] items-start w-full">
-          {COMPARISON_AREAS.map((area, idx) => {
-            const isOpen = openAccordions[area.key];
+          {COMPARISON_AREA_KEYS.map((areaKey, idx) => {
+            const area = t.comparar.areas[areaKey];
+            const isOpen = openAccordions[areaKey];
             return (
-              <div key={area.key} className="flex flex-col gap-[32px] w-full">
+              <div key={areaKey} className="flex flex-col gap-[32px] w-full">
                 <button
                   type="button"
-                  onClick={() => toggleAccordion(area.key)}
+                  onClick={() => toggleAccordion(areaKey)}
                   aria-expanded={isOpen}
                   className={`flex items-center justify-between gap-4 w-full text-left cursor-pointer group ${
                     idx > 0 ? 'border-t border-[#afafaf] pt-[18px]' : ''
@@ -744,7 +752,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                 >
                   <div className="flex gap-[18px] items-center min-w-0">
                     <div className="bg-[var(--card)] border border-[var(--cta-20)] rounded-full shrink-0 size-[56px] sm:size-[73px] flex items-center justify-center">
-                      {AREA_ICONS[area.key]}
+                      {AREA_ICONS[areaKey]}
                     </div>
                     <div className="flex flex-col gap-[8px] items-start justify-center min-w-0">
                       <span className="font-inter font-semibold leading-normal text-[var(--text-dark)] text-[20px] sm:text-[length:var(--size-h6)] break-words group-hover:text-[var(--cta-70)] transition-colors">
@@ -777,14 +785,14 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </span>
                 </button>
 
-                {isOpen && area.key === 'ambiental' && (
+                {isOpen && areaKey === 'ambiental' && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full">
                     {left.ambiental.promptCharts.map((leftChart, chartIdx) => {
                       const rightChart = right.ambiental.promptCharts[chartIdx];
                       const unit = extractMetricUnit(leftChart.yLabels[0] ?? '');
                       return (
                         <GroupedBarChartCard
-                          key={`${left.id}-${right.id}-${leftChart.title}`}
+                          key={`${left.id}-${right.id}-${chartIdx}`}
                           title={leftChart.title}
                           categories={leftChart.bars.map((b) => b.year)}
                           leftName={left.nome}
@@ -795,15 +803,15 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                           rightValues={rightChart.bars.map((b) =>
                             b.heightPx !== undefined ? parseMetricNumber(b.value) : null
                           )}
-                          leftRawLabels={leftChart.bars.map((b) => b.value ?? 'Não declarado')}
-                          rightRawLabels={rightChart.bars.map((b) => b.value ?? 'Não declarado')}
+                          leftRawLabels={leftChart.bars.map((b) => b.value ?? t.modeloAberto.notDeclared)}
+                          rightRawLabels={rightChart.bars.map((b) => b.value ?? t.modeloAberto.notDeclared)}
                           unit={unit}
                         />
                       );
                     })}
 
                     <ComparativeDonutCard
-                      title="Reposição de água doce (2025)"
+                      title={left.ambiental.donuts[1].title}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftPercent={left.ambiental.donuts[1].slices[0]?.percent ?? 0}
@@ -812,7 +820,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </div>
                 )}
 
-                {isOpen && area.key === 'acesso' && (
+                {isOpen && areaKey === 'acesso' && (
                   <ComparativeQATable
                     leftName={left.nome}
                     rightName={right.nome}
@@ -821,10 +829,10 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   />
                 )}
 
-                {isOpen && area.key === 'recursos' && (
+                {isOpen && areaKey === 'recursos' && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full">
                     <ComparativeDonutCard
-                      title="Consumo de energia dos data centers vs. setor"
+                      title={left.recursos.donut1.title}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftPercent={left.recursos.donut1.slices[0]?.percent ?? 0}
@@ -847,7 +855,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     <GroupedBarChartCard
                       key={`${left.id}-${right.id}-rec-bar2`}
                       title={left.recursos.bar2.title}
-                      categories={['2025', 'Meta 2030']}
+                      categories={['2025', t.comparar.target2030]}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftValues={left.recursos.bar2.bars.map((b) => parseMetricNumber(b.value))}
@@ -858,7 +866,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     />
 
                     <ComparativeDonutCard
-                      title="Emissões com energia limpa"
+                      title={left.recursos.donut2.title}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftPercent={left.recursos.donut2.slices[0]?.percent ?? 0}
@@ -867,7 +875,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </div>
                 )}
 
-                {isOpen && area.key === 'dados' && (
+                {isOpen && areaKey === 'dados' && (
                   <ComparativeQATable
                     leftName={left.nome}
                     rightName={right.nome}
@@ -876,7 +884,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   />
                 )}
 
-                {isOpen && area.key === 'resultados' && (
+                {isOpen && areaKey === 'resultados' && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full">
                     <GroupedBarChartCard
                       key={`${left.id}-${right.id}-res-bar1`}
@@ -905,7 +913,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     />
 
                     <ComparativeDonutCard
-                      title="Precisão ao responder questões"
+                      title={left.resultados.donut1.title}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftPercent={left.resultados.donut1.slices[0]?.percent ?? 0}
@@ -913,7 +921,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     />
 
                     <ComparativeDonutCard
-                      title="Precisão geral do modelo"
+                      title={left.resultados.donut2.title}
                       leftName={left.nome}
                       rightName={right.nome}
                       leftPercent={left.resultados.donut2.slices[0]?.percent ?? 0}
@@ -922,7 +930,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   </div>
                 )}
 
-                {isOpen && area.key === 'desenvolvimento' && (
+                {isOpen && areaKey === 'desenvolvimento' && (
                   <ComparativeQATable
                     leftName={left.nome}
                     rightName={right.nome}
@@ -931,7 +939,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                   />
                 )}
 
-                {isOpen && area.key === 'ods' && (
+                {isOpen && areaKey === 'ods' && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px] w-full">
                     {[
                       { model: left, color: LEFT_COLOR },
@@ -943,7 +951,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                       >
                         <h3 className="font-inter font-bold text-[20px] text-[var(--text-dark)] flex items-center gap-2">
                           <span style={{ backgroundColor: color }} className="size-3 rounded-full inline-block" />
-                          {model.nome} ({model.ods.items.length} ODS)
+                          {model.nome} ({t.comparar.sdgCount(model.ods.items.length)})
                         </h3>
                         <div className="flex flex-col gap-3">
                           {model.ods.items.map((ods) => (
@@ -955,7 +963,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                                 style={{ backgroundColor: ods.bg }}
                                 className="px-2.5 py-1 rounded-[8px] font-inter font-bold text-[12px] text-white shrink-0 whitespace-nowrap"
                               >
-                                ODS {ods.num}
+                                {t.comparar.sdgPrefix} {ods.num}
                               </span>
                               <div className="min-w-0">
                                 <p className="font-inter font-semibold text-[14px] text-[var(--text-dark)]">

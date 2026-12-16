@@ -1,5 +1,6 @@
 import React from 'react';
 import type { TransparenciaNivel } from '../data/modelos';
+import { useLanguage } from '../i18n/LanguageContext';
 
 type CardDeModeloProps = {
   viewMode?: 'grid' | 'list';
@@ -34,7 +35,7 @@ const TONE_CLASSES: Record<'green' | 'amber' | 'red' | 'blue', string> = {
 export const CardDeModelo: React.FC<CardDeModeloProps> = ({
   viewMode = 'grid',
   nome = 'Transparência',
-  datePrefix = 'Lançado em',
+  datePrefix,
   dataLancamento = '12/12/12',
   setor = 'Saúde',
   descricao = 'Donec tortor. lacus, tortor. lacus, ex Morbi elit. varius varius',
@@ -46,8 +47,10 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
   isLogo = false,
   onClick,
 }) => {
+  const { t } = useLanguage();
   const badgeClass = badgeTone ? TONE_CLASSES[badgeTone] : BADGE_CLASSES[transparencia];
-  const resolvedBadgeText = badgeLabel ?? transparencia;
+  const resolvedDatePrefix = datePrefix ?? t.modelos.launchedOn;
+  const resolvedBadgeText = badgeLabel ?? t.modelos.transparency[transparencia];
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (onClick && (e.key === 'Enter' || e.key === ' ')) {
@@ -86,7 +89,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
         <div className="flex flex-1 flex-col gap-[12px] items-start min-w-0 w-full">
           <div className="flex items-center justify-between w-full gap-2">
             <p className="font-inter font-semibold leading-normal text-[12px] text-[#afafaf]">
-              {datePrefix} {dataLancamento}
+              {resolvedDatePrefix} {dataLancamento}
             </p>
             <div
               className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
@@ -157,7 +160,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
         <div className="flex flex-col gap-[4px] items-start relative w-full min-h-0">
           <div className="flex items-center justify-between relative shrink-0 w-full gap-2">
             <p className="flex-1 font-inter font-semibold leading-normal text-[12px] text-[#afafaf] truncate">
-              {datePrefix} {dataLancamento}
+              {resolvedDatePrefix} {dataLancamento}
             </p>
             <div
               className="border-[0.5px] border-[var(--cta-40)] border-solid flex items-center justify-center px-[8px] py-[4px] rounded-[8px] shrink-0"
