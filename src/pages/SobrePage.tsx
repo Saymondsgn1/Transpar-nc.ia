@@ -2,6 +2,16 @@ import React from 'react';
 import { GrandeNumero } from '../components/GrandeNumero';
 import { LogoAnimado } from '../components/LogoAnimado';
 import { ValoresCard } from '../components/ValoresCard';
+import { VALORES_DATA } from '../data/valores';
+
+const IMPACTO_KPIS = [
+  { numero: '24+', legenda: 'Modelos analisados' },
+  { numero: '85+', legenda: 'Fontes verificadas' },
+  { numero: '420+', legenda: 'Dados publicados' },
+  { numero: '12 mil', legenda: 'Pessoas alcançadas' },
+  { numero: '1', legenda: 'Parceiro institucional' },
+  { numero: '14', legenda: 'Países mapeados' },
+];
 
 export const SobrePage: React.FC = () => {
   return (
@@ -29,12 +39,14 @@ export const SobrePage: React.FC = () => {
           Nossos valores
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-[36px] gap-y-[32px] lg:gap-y-[49px] w-full">
-          <ValoresCard />
-          <ValoresCard />
-          <ValoresCard />
-          <ValoresCard />
-          <ValoresCard />
-          <ValoresCard />
+          {VALORES_DATA.map((valor) => (
+            <ValoresCard
+              key={valor.titulo}
+              titulo={valor.titulo}
+              descricao={valor.descricao}
+              icon={valor.icon}
+            />
+          ))}
         </div>
       </section>
 
@@ -56,8 +68,9 @@ export const SobrePage: React.FC = () => {
 
         <div className="relative rounded-[36px] shrink-0 size-[260px] sm:size-[314px] overflow-hidden">
           <img
-            alt=""
-            src="/assets/268b2.png"
+            alt="Estudantes e designers colaborando ao redor de notebooks em um estúdio moderno"
+            src="https://images.unsplash.com/photo-1603201667230-bd139210db18?auto=format&fit=crop&w=900&q=80"
+            loading="lazy"
             className="absolute inset-0 size-full object-cover pointer-events-none rounded-[36px]"
           />
         </div>
@@ -67,8 +80,9 @@ export const SobrePage: React.FC = () => {
       <section className="flex flex-col-reverse lg:flex-row gap-[40px] lg:gap-[80px] items-center w-full">
         <div className="relative rounded-[36px] shrink-0 size-[260px] sm:size-[314px] overflow-hidden">
           <img
-            alt=""
-            src="/assets/268b2.png"
+            alt="Pesquisadores e profissionais analisando gráficos e dados em equipe ao redor de uma mesa"
+            src="https://images.unsplash.com/photo-1758873271761-6cfe9b4f000c?auto=format&fit=crop&w=900&q=80"
+            loading="lazy"
             className="absolute inset-0 size-full object-cover pointer-events-none rounded-[36px]"
           />
         </div>
@@ -80,48 +94,21 @@ export const SobrePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Nossos valores (KPIs) — literal ao Figma */}
+      {/* Nosso impacto (KPIs) */}
       <section className="flex flex-col gap-[48px] items-center w-full">
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[32px] lg:text-[length:var(--size-h4)] text-center">
-          Nossos valores
+          Nosso impacto
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[24px] lg:gap-[40px] w-full">
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
-          <GrandeNumero
-            numero="R$ 00000"
-            legenda="Custo de operação e manutenção"
-            legendaSize="p"
-            className="w-full"
-          />
+          {IMPACTO_KPIS.map((kpi) => (
+            <GrandeNumero
+              key={kpi.legenda}
+              numero={kpi.numero}
+              legenda={kpi.legenda}
+              legendaSize="p"
+              className="w-full"
+            />
+          ))}
         </div>
       </section>
 
@@ -130,19 +117,15 @@ export const SobrePage: React.FC = () => {
         <h2 className="font-inter font-bold leading-normal text-[var(--text-dark)] text-[32px] lg:text-[length:var(--size-h4)] text-center">
           Parceiros
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px] lg:gap-[48px] w-full">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-[230px] relative rounded-[36px] w-full overflow-hidden"
-            >
-              <img
-                alt=""
-                src="/assets/268b2.png"
-                className="absolute inset-0 size-full object-cover pointer-events-none rounded-[36px]"
-              />
-            </div>
-          ))}
+        <div className="flex flex-wrap items-center justify-center gap-[24px] lg:gap-[48px] w-full">
+          <div className="h-[230px] relative rounded-[36px] w-full sm:w-[294px] overflow-hidden bg-white shadow-[0px_10px_10px_0px_var(--elevation-1)] flex items-center justify-center p-8">
+            <img
+              alt="Logotipo oficial da Universidade Tecnológica Federal do Paraná (UTFPR)"
+              src="https://upload.wikimedia.org/wikipedia/commons/0/06/UTFPR_logo.svg"
+              loading="lazy"
+              className="max-h-full max-w-full object-contain pointer-events-none"
+            />
+          </div>
         </div>
       </section>
     </div>
