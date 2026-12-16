@@ -150,7 +150,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
-        className="border-[0.5px] border-black border-solid flex items-center justify-between gap-2 px-[17px] py-[8px] rounded-[8px] w-[225px] cursor-pointer hover:bg-black/5 transition-colors bg-transparent"
+        className="border-[0.5px] border-[#030024] border-solid flex items-center justify-between gap-2 px-[17px] py-[8px] rounded-[8px] w-[225px] cursor-pointer hover:bg-[#030024]/5 transition-colors bg-transparent"
         data-name="Seleção de modelo"
       >
         <span className="flex items-center gap-2 min-w-0">
@@ -158,7 +158,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
             style={{ backgroundColor: accentColor }}
             className="size-3 rounded-full shrink-0 inline-block"
           />
-          <span className="font-inter font-semibold leading-normal text-[length:var(--size-p)] text-black truncate">
+          <span className="font-inter font-semibold leading-normal text-[length:var(--size-p)] text-[#030024] truncate">
             {current.nome}
           </span>
         </span>
@@ -176,7 +176,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 top-[46px] z-30 w-[225px] max-h-[280px] overflow-y-auto bg-[var(--superfice)] border border-black/20 rounded-[8px] py-1 shadow-lg"
+          className="absolute left-0 top-[46px] z-30 w-[225px] max-h-[280px] overflow-y-auto bg-[var(--superfice)] border border-[#030024]/20 rounded-[8px] py-1 shadow-lg"
         >
           {MODELOS_CATALOGO.map((option) => (
             <li key={option.id}>
@@ -339,7 +339,7 @@ const GroupedBarChartCard: React.FC<GroupedBarChartCardProps> = ({
   return (
     <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[12px] items-start justify-between p-5 sm:p-[24px] rounded-[32px] w-full min-h-[420px]">
       <div className="flex flex-col gap-2 w-full">
-        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-black text-left">
+        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-[#030024] text-left">
           {title}
         </h3>
         <div className="flex flex-wrap items-center gap-4">
@@ -593,7 +593,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     </span>
                   </div>
                 </div>
-                <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-black text-center max-w-[373px]">
+                <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-[#030024] text-center max-w-[373px]">
                   {leftCat.descricao}
                 </p>
               </div>
@@ -640,7 +640,7 @@ export const CompararModelosPage: React.FC<CompararModelosPageProps> = ({
                     </span>
                   </div>
                 </div>
-                <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-black text-center max-w-[373px]">
+                <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-[#030024] text-center max-w-[373px]">
                   {rightCat.descricao}
                 </p>
               </div>

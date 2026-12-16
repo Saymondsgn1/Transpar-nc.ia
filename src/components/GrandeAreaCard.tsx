@@ -39,12 +39,12 @@ export const GrandeAreaCard: React.FC<GrandeAreaCardProps> = ({
             loading="lazy"
             className="absolute inset-0 size-full object-cover rounded-[32px]"
           />
-          <div className="absolute inset-0 rounded-[32px] bg-gradient-to-b from-50% from-[rgba(0,0,0,0)] to-[var(--gray-90)]" />
+          <div className="absolute inset-0 rounded-[32px] bg-gradient-to-b from-50% from-[rgba(3,0,36,0)] to-[#030024]" />
         </div>
       ) : (
         <div
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none rounded-[32px] bg-gradient-to-b from-50% from-[rgba(0,0,0,0)] to-[var(--gray-90)]"
+          className="absolute inset-0 pointer-events-none rounded-[32px] bg-gradient-to-b from-50% from-[rgba(3,0,36,0)] to-[#030024]"
         />
       )}
       <p className="relative z-10 flex-1 font-inter font-semibold leading-normal text-[28.119px] text-[var(--superfice)] text-center break-words">

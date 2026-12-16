@@ -53,7 +53,7 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     dataLancamento: '30/11/2022',
     isoDate: '2025-02-27',
     setor: 'Geral',
-    descricao: 'Assistente conversacional de uso amplo desenvolvido pela OpenAI.',
+    descricao: 'Assistente conversacional multimodal da OpenAI com planos gratuito e pago.',
     transparencia: 'Transparente',
     transparenciaScore: 75,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/ChatGPT-Logo.svg',

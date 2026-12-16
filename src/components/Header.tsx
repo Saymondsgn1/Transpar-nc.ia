@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
           <a
             href="/comparar"
             onClick={(e) => handleLinkClick(e, '/comparar')}
-            className="bg-[var(--text-light)] border border-black border-solid inline-flex items-center justify-center px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:opacity-90 transition-opacity"
+            className="bg-[var(--text-light)] border border-[#030024] border-solid inline-flex items-center justify-center px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:opacity-90 transition-opacity"
           >
             <span>Comparar modelo</span>
           </a>
@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <a
               href="/comparar"
               onClick={(e) => handleLinkClick(e, '/comparar')}
-              className="bg-[var(--text-light)] border border-black border-solid inline-flex items-center justify-center px-[16px] py-[8px] rounded-[12px] font-inter font-bold text-[var(--cta-90)] text-[14px]"
+              className="bg-[var(--text-light)] border border-[#030024] border-solid inline-flex items-center justify-center px-[16px] py-[8px] rounded-[12px] font-inter font-bold text-[var(--cta-90)] text-[14px]"
             >
               Comparar modelo
             </a>

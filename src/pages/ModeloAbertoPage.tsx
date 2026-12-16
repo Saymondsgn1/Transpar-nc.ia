@@ -436,7 +436,7 @@ const PromptBarChartCard: React.FC<PromptBarChartCardProps> = ({
   return (
     <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[10px] min-h-[460px] items-center justify-center p-5 sm:p-[24px] rounded-[32px] w-full">
       <div className="flex items-center py-[10px] w-full">
-        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-black text-left">
+        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-[#030024] text-left">
           {title}
         </h3>
       </div>
@@ -569,7 +569,7 @@ const CategoryBarChartCard: React.FC<CategoryBarChartCardProps> = ({
   return (
     <div className="bg-[var(--card)] drop-shadow-[0px_10px_5px_var(--elevation-1)] flex flex-col gap-[10px] min-h-[460px] items-center justify-center p-5 sm:p-[24px] rounded-[32px] w-full">
       <div className="flex items-start py-[10px] w-full">
-        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-black text-left">
+        <h3 className="font-inter font-bold leading-normal text-[20px] sm:text-[length:var(--size-h6)] text-[#030024] text-left">
           {title}
         </h3>
       </div>
@@ -652,7 +652,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
             </div>
             <div className="flex flex-col gap-[8px] items-start justify-center">
               <div className="flex gap-[16px] sm:gap-[24px] items-center flex-wrap">
-                <h1 className="font-inter font-bold leading-normal text-[28px] sm:text-[length:var(--size-h5)] text-black whitespace-nowrap">
+                <h1 className="font-inter font-bold leading-normal text-[28px] sm:text-[length:var(--size-h5)] text-[#030024] whitespace-nowrap">
                   {modelo.nome}
                 </h1>
                 <span

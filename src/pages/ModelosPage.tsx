@@ -22,10 +22,10 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="border-[0.5px] border-black border-solid flex gap-[16px] items-center justify-center px-[12px] py-[8px] rounded-[8px] shrink-0 cursor-pointer hover:bg-black/5 transition-colors"
+        className="border-[0.5px] border-[#030024] border-solid flex gap-[16px] items-center justify-center px-[12px] py-[8px] rounded-[8px] shrink-0 cursor-pointer hover:bg-[#030024]/5 transition-colors"
         data-name="Filtro"
       >
-        <span className="font-inter font-semibold leading-normal text-[12px] text-black whitespace-nowrap">
+        <span className="font-inter font-semibold leading-normal text-[12px] text-[#030024] whitespace-nowrap">
           {value || label}
         </span>
         <span className="relative shrink-0 size-[8px] inline-flex items-center justify-center">
@@ -42,7 +42,7 @@ const FiltroDropdown: React.FC<FiltroProps> = ({ label, value, options, onChange
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 top-[38px] z-20 min-w-[170px] bg-[var(--superfice)] border border-black/20 rounded-[8px] py-1 shadow-lg"
+          className="absolute left-0 top-[38px] z-20 min-w-[170px] bg-[var(--superfice)] border border-[#030024]/20 rounded-[8px] py-1 shadow-lg"
         >
           {options.map((opt) => (
             <li key={opt}>
@@ -157,7 +157,7 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({ onNavigate }) => {
                   className="block size-full"
                 />
               </div>
-              <span className="font-inter font-bold leading-normal text-black text-[length:var(--size-small)] whitespace-nowrap">
+              <span className="font-inter font-bold leading-normal text-[#030024] text-[length:var(--size-small)] whitespace-nowrap">
                 Filtros:
               </span>
             </div>

@@ -38,7 +38,7 @@ export const ValoresCard: React.FC<ValoresCardProps> = ({
           <p className="font-inter font-bold leading-tight text-[var(--text-dark)] text-[20px] sm:text-[22px] w-full">
             {titulo}
           </p>
-          <p className="font-inter font-normal leading-[1.3] text-[13px] text-black w-full break-words">
+          <p className="font-inter font-normal leading-[1.3] text-[13px] text-[#030024] w-full break-words">
             {descricao}
           </p>
         </div>

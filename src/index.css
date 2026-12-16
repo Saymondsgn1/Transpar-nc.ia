@@ -8,7 +8,7 @@
   --text-dark: #030024;
   --text-light: #f3f6ff;
   --text-muted: #6b7ebd;
-  --elevation-1: rgba(0, 0, 0, 0.1);
+  --elevation-1: rgba(3, 0, 36, 0.1);
 
   /* Color Styles — CTA / Indigo */
   --cta-05: #f3f6ff;
@@ -34,7 +34,7 @@
   --gray-80: #1b1b1b;
   --gray-90: #0d0d0d;
   --pure-00: #ffffff;
-  --pure-90: #000000;
+  --pure-90: #030024;
 
   /* Color Styles — Yellow & Orange */
   --yellow-20: #deb932;

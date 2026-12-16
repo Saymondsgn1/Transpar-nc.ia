@@ -63,7 +63,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
         onKeyDown={handleKeyDown}
         role={onClick ? 'button' : undefined}
         tabIndex={onClick ? 0 : undefined}
-        className="bg-[var(--card)] flex flex-col sm:flex-row gap-[16px] items-start sm:items-center overflow-hidden px-[16px] py-[20px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full cursor-pointer transition-transform hover:-translate-y-0.5"
+        className="bg-[var(--card)] flex flex-col sm:flex-row gap-[16px] items-start sm:items-center overflow-hidden px-[16px] py-[20px] relative rounded-[12px] shadow-[0px_10px_10px_0px_var(--elevation-1)] w-full sm:min-h-[184px] cursor-pointer transition-transform hover:-translate-y-0.5"
         data-name="Card de modelo"
       >
         <div
@@ -102,7 +102,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
             {nome}
           </h3>
 
-          <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-black">
+          <p className="font-inter font-normal leading-normal text-[length:var(--size-small)] text-[#030024]">
             {descricao}
           </p>
 
@@ -147,7 +147,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
           loading="lazy"
           className={
             isLogo
-              ? 'max-h-full max-w-full object-contain pointer-events-none'
+              ? 'max-h-[116px] max-w-[200px] object-contain pointer-events-none'
               : 'absolute inset-0 size-full object-cover pointer-events-none'
           }
         />
@@ -173,7 +173,7 @@ export const CardDeModelo: React.FC<CardDeModeloProps> = ({
             {nome}
           </h3>
 
-          <p className="font-inter font-normal leading-[1.35] text-[length:var(--size-small)] text-black w-full break-words line-clamp-3">
+          <p className="font-inter font-normal leading-[1.35] text-[length:var(--size-small)] text-[#030024] w-full break-words line-clamp-3">
             {descricao}
           </p>
         </div>
