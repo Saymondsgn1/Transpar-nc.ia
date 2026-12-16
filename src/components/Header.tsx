@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 const NAV_ITEMS = [
-  { label: 'Miguel', path: '/' },
+  { label: 'Home', path: '/' },
   { label: 'Sobre', path: '/sobre' },
   { label: 'Modelos', path: '/modelos' },
   { label: 'Dados', path: '/dados' },

@@ -3,12 +3,16 @@ import React from 'react';
 type GrandeAreaCardProps = {
   titulo: string;
   hasImage?: boolean;
+  imageSrc?: string;
+  imageAlt?: string;
   onClick?: () => void;
 };
 
 export const GrandeAreaCard: React.FC<GrandeAreaCardProps> = ({
   titulo,
   hasImage = false,
+  imageSrc = '/assets/268b2.png',
+  imageAlt = '',
   onClick,
 }) => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -30,8 +34,9 @@ export const GrandeAreaCard: React.FC<GrandeAreaCardProps> = ({
       {hasImage ? (
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none rounded-[32px]">
           <img
-            alt=""
-            src="/assets/268b2.png"
+            alt={imageAlt}
+            src={imageSrc}
+            loading="lazy"
             className="absolute inset-0 size-full object-cover rounded-[32px]"
           />
           <div className="absolute inset-0 rounded-[32px] bg-gradient-to-b from-50% from-[rgba(0,0,0,0)] to-[var(--gray-90)]" />

@@ -8,6 +8,7 @@ type GrandeNumeroProps = {
   labelFirst?: boolean;
   numeroSize?: 'h3' | 'h5';
   numeroClassName?: string;
+  icon?: React.ReactNode;
   className?: string;
 };
 
@@ -19,6 +20,7 @@ export const GrandeNumero: React.FC<GrandeNumeroProps> = ({
   labelFirst = false,
   numeroSize,
   numeroClassName,
+  icon,
   className,
 }) => {
   if (propriedade1 === 'Variante 2') {
@@ -30,13 +32,15 @@ export const GrandeNumero: React.FC<GrandeNumeroProps> = ({
         <div className="flex flex-col gap-[12px] items-center justify-center w-full">
           <div className="flex items-center justify-center w-[77px]">
             <div className="relative shrink-0 size-[77.15px]" data-name="akar-icons:search">
-              <img
-                alt=""
-                src="/assets/5bfaf.svg"
-                width={77}
-                height={77}
-                className="block size-full"
-              />
+              {icon ?? (
+                <img
+                  alt=""
+                  src="/assets/5bfaf.svg"
+                  width={77}
+                  height={77}
+                  className="block size-full"
+                />
+              )}
             </div>
           </div>
           <p className="font-inter font-normal leading-normal text-[var(--text-dark)] text-[length:var(--size-small)] text-center break-words">

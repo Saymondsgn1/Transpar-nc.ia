@@ -3,11 +3,13 @@ import React from 'react';
 type ValoresCardProps = {
   titulo?: string;
   descricao?: string;
+  icon?: React.ReactNode;
 };
 
 export const ValoresCard: React.FC<ValoresCardProps> = ({
   titulo = 'Transparência',
-  descricao = 'Donec tortor. lacus, ex Morbi elit. varius',
+  descricao = 'Dados claros sobre como cada IA funciona',
+  icon,
 }) => {
   return (
     <div
@@ -19,13 +21,15 @@ export const ValoresCard: React.FC<ValoresCardProps> = ({
         data-name="Home"
       >
         <div className="relative size-[36px]" data-name="akar-icons:search">
-          <img
-            alt=""
-            src="/assets/36cb5.svg"
-            width={36}
-            height={36}
-            className="block size-[36px]"
-          />
+          {icon ?? (
+            <img
+              alt=""
+              src="/assets/36cb5.svg"
+              width={36}
+              height={36}
+              className="block size-[36px]"
+            />
+          )}
         </div>
       </div>
 
