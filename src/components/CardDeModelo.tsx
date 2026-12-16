@@ -19,6 +19,7 @@ type CardDeModeloProps = {
 
 const BADGE_CLASSES: Record<TransparenciaNivel, string> = {
   'Muito transparente': 'bg-[rgba(35,174,0,0.6)] border-[#197f00] text-white',
+  Transparente: 'bg-[rgba(45,148,118,0.75)] border-[#1e6f56] text-white',
   'Transparência média': 'bg-[rgba(222,185,50,0.85)] border-[#ab8c19] text-[var(--text-dark)]',
   'Pouco transparente': 'bg-[rgba(202,60,30,0.75)] border-[#9b2c10] text-white',
 };

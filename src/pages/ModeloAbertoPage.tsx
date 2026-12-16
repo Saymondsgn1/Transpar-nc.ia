@@ -699,7 +699,7 @@ export const ModeloAbertoPage: React.FC<ModeloAbertoPageProps> = ({
             propriedade1="Preenchido (escuro)"
             texto="Comparar este modelo"
             className="[&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
-            onClick={() => onNavigate('/comparar')}
+            onClick={() => onNavigate(`/comparar?modelo=${modelo.id}`)}
           />
         </div>
       </section>

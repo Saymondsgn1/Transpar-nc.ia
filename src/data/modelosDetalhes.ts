@@ -1,5 +1,9 @@
 import type { GraficoPizzaSlice } from '../components/GraficoPizza';
-import { MODELOS_CATALOGO, type TransparenciaNivel } from './modelos';
+import {
+  getTransparenciaNivel,
+  MODELOS_CATALOGO,
+  type TransparenciaNivel,
+} from './modelos';
 
 export type PromptBarDatum = {
   year: string;
@@ -171,6 +175,9 @@ function makeOds(num: string, desc: string, overrideTitle?: string, overrideTag?
 function getTransparencyMeta(nivel: TransparenciaNivel): { texto: string; corClass: string } {
   if (nivel === 'Muito transparente') {
     return { texto: 'Muito transparente!', corClass: 'text-[#197f00]' };
+  }
+  if (nivel === 'Transparente') {
+    return { texto: 'Transparente', corClass: 'text-[#1e6f56]' };
   }
   if (nivel === 'Transparência média') {
     return { texto: 'Transparência média', corClass: 'text-[#ab8c19]' };
@@ -485,9 +492,22 @@ const CHATGPT_DETAIL: ModeloDetalhe = {
     { legenda: 'Custo de operação e manutenção', numero: 'R$ ~110 bilhões' },
     { legenda: 'Dono da IA', numero: 'OpenAI' },
   ],
-  transparencia: 'Transparência média',
-  transparenciaTexto: 'Transparência média',
-  transparenciaCorClass: 'text-[#ab8c19]',
+  transparencia: getTransparenciaNivel(
+    CHATGPT_CRITERIA.metricasDeclaradas,
+    CHATGPT_CRITERIA.metricasTotal
+  ),
+  transparenciaTexto: getTransparencyMeta(
+    getTransparenciaNivel(
+      CHATGPT_CRITERIA.metricasDeclaradas,
+      CHATGPT_CRITERIA.metricasTotal
+    )
+  ).texto,
+  transparenciaCorClass: getTransparencyMeta(
+    getTransparenciaNivel(
+      CHATGPT_CRITERIA.metricasDeclaradas,
+      CHATGPT_CRITERIA.metricasTotal
+    )
+  ).corClass,
   metricasDeclaradas: CHATGPT_CRITERIA.metricasDeclaradas,
   metricasTotal: CHATGPT_CRITERIA.metricasTotal,
   criterios: CHATGPT_CRITERIA.criterios,
@@ -1315,7 +1335,6 @@ const SYNTHETIC_SPECS: SyntheticSpec[] = [
 
 function buildSyntheticDetail(spec: SyntheticSpec): ModeloDetalhe {
   const cat = MODELOS_CATALOGO.find((m) => m.id === spec.id)!;
-  const tMeta = getTransparencyMeta(cat.transparencia);
 
   const co2H24 = Math.max(8, Math.round((spec.co2_2024 / 2.4) * 250));
   const co2H25 = Math.max(8, Math.round((spec.co2_2025 / 2.4) * 250));
@@ -1324,7 +1343,12 @@ function buildSyntheticDetail(spec: SyntheticSpec): ModeloDetalhe {
   const mlH24 = Math.max(8, Math.round((spec.ml_2024 / 13.4) * 255));
   const mlH25 = Math.max(8, Math.round((spec.ml_2025 / 13.4) * 255));
 
-  const declaredCount = Math.min(31, Math.max(8, Math.round((spec.metricasDeclaradas / 12) * 32)));
+  const declaredCount =
+    cat.transparencia === 'Muito transparente'
+      ? 28
+      : Math.min(31, Math.max(8, Math.round((spec.metricasDeclaradas / 12) * 32)));
+  const resolvedNivel = getTransparenciaNivel(declaredCount, ALL_32_METRIC_TOPICS.length);
+  const tMeta = getTransparencyMeta(resolvedNivel);
   const criterios: CriteriaRow[] = ALL_32_METRIC_TOPICS.map((topic, idx) => {
     const isDeclared = idx < declaredCount;
     return {
@@ -1350,7 +1374,7 @@ function buildSyntheticDetail(spec: SyntheticSpec): ModeloDetalhe {
       { legenda: 'Custo de operação e manutenção', numero: spec.custoOperacao },
       { legenda: 'Dono da IA', numero: cat.empresa },
     ],
-    transparencia: cat.transparencia,
+    transparencia: resolvedNivel,
     transparenciaTexto: tMeta.texto,
     transparenciaCorClass: tMeta.corClass,
     metricasDeclaradas: declaredCount,

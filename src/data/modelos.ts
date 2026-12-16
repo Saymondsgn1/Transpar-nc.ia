@@ -1,7 +1,16 @@
 export type TransparenciaNivel =
   | 'Muito transparente'
+  | 'Transparente'
   | 'Transparência média'
   | 'Pouco transparente';
+
+export function getTransparenciaNivel(declaradas: number, total: number): TransparenciaNivel {
+  const ratio = total > 0 ? declaradas / total : 0;
+  if (ratio >= 0.85) return 'Muito transparente';
+  if (ratio >= 0.7) return 'Transparente';
+  if (ratio >= 0.45) return 'Transparência média';
+  return 'Pouco transparente';
+}
 
 export type SetorModelo = 'Geral' | 'Saúde' | 'Educação' | 'Justiça' | 'Finanças';
 
@@ -45,8 +54,8 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     isoDate: '2025-02-27',
     setor: 'Geral',
     descricao: 'Assistente conversacional de uso amplo desenvolvido pela OpenAI.',
-    transparencia: 'Transparência média',
-    transparenciaScore: 68,
+    transparencia: 'Transparente',
+    transparenciaScore: 75,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/ChatGPT-Logo.svg',
     logoAlt: 'Logotipo do ChatGPT / OpenAI',
     recente: true,
@@ -105,8 +114,8 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     isoDate: '2024-11-18',
     setor: 'Justiça',
     descricao: 'Modelos europeus eficientes alinhados às diretrizes do AI Act.',
-    transparencia: 'Muito transparente',
-    transparenciaScore: 82,
+    transparencia: 'Transparente',
+    transparenciaScore: 84,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Mistral_AI_logo_%282025%E2%80%93%29.svg',
     logoAlt: 'Logotipo da Mistral AI',
     recente: true,
@@ -195,8 +204,8 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     isoDate: '2024-08-12',
     setor: 'Saúde',
     descricao: 'Plataforma corporativa com rastreabilidade de dados e auditoria.',
-    transparencia: 'Muito transparente',
-    transparenciaScore: 85,
+    transparencia: 'Transparente',
+    transparenciaScore: 84,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg',
     logoAlt: 'Logotipo da IBM (watsonx)',
     recente: false,
@@ -210,8 +219,8 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     isoDate: '2024-05-08',
     setor: 'Saúde',
     descricao: 'Modelo especializado em perguntas clínicas e literatura médica.',
-    transparencia: 'Muito transparente',
-    transparenciaScore: 80,
+    transparencia: 'Transparente',
+    transparenciaScore: 84,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/5/50/Google_DeepMind_2026.svg',
     logoAlt: 'Logotipo do Google DeepMind (Med-PaLM)',
     recente: false,
@@ -225,8 +234,8 @@ export const MODELOS_CATALOGO: ModeloCatalogo[] = [
     isoDate: '2024-04-04',
     setor: 'Justiça',
     descricao: 'Modelo empresarial focado em busca documental e citações.',
-    transparencia: 'Transparência média',
-    transparenciaScore: 72,
+    transparencia: 'Transparente',
+    transparenciaScore: 75,
     logo: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Cohere_logo.svg',
     logoAlt: 'Logotipo da Cohere',
     recente: false,

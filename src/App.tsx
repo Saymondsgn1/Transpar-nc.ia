@@ -34,6 +34,7 @@ export function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
+  const [compareLeftId, setCompareLeftId] = useState<string>('gemini');
 
   useEffect(() => {
     const onPopState = () => {
@@ -55,6 +56,19 @@ export function App() {
       } else {
         document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
       }
+      return;
+    }
+
+    if (target.startsWith('/comparar?modelo=')) {
+      const slug = target.slice('/comparar?modelo='.length);
+      if (slug && slug in MODELOS_DETALHES) {
+        setCompareLeftId(slug);
+      }
+      if (window.location.pathname !== '/comparar') {
+        window.history.pushState({}, '', '/comparar');
+      }
+      setCurrentPath('/comparar');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -84,7 +98,9 @@ export function App() {
             onNavigate={navigate}
           />
         )}
-        {currentPath === '/comparar' && <CompararModelosPage />}
+        {currentPath === '/comparar' && (
+          <CompararModelosPage key={compareLeftId} initialLeftId={compareLeftId} />
+        )}
         {currentPath === '/fontes' && <FontesPage />}
         {currentPath === '/' && <HomePage onNavigate={navigate} />}
       </main>

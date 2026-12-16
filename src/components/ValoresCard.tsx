@@ -33,12 +33,12 @@ export const ValoresCard: React.FC<ValoresCardProps> = ({
         </div>
       </div>
 
-      <div className="bg-[var(--card)] flex flex-1 flex-col h-[70.868px] items-start justify-center overflow-hidden px-5 sm:px-[32px] py-[10px] rounded-[12px] min-w-0">
-        <div className="flex flex-col items-start leading-normal w-full min-w-0">
-          <p className="font-inter font-bold text-[var(--text-dark)] text-[length:var(--size-h6)] truncate w-full">
+      <div className="bg-[var(--card)] flex flex-1 flex-col min-h-[70.868px] items-start justify-center px-5 sm:px-[28px] py-[10px] rounded-[12px] min-w-0">
+        <div className="flex flex-col gap-[2px] items-start w-full min-w-0">
+          <p className="font-inter font-bold leading-tight text-[var(--text-dark)] text-[20px] sm:text-[22px] w-full">
             {titulo}
           </p>
-          <p className="font-inter font-normal h-[21.868px] overflow-hidden text-[16px] text-black text-ellipsis w-full whitespace-nowrap">
+          <p className="font-inter font-normal leading-[1.3] text-[13px] text-black w-full break-words">
             {descricao}
           </p>
         </div>
