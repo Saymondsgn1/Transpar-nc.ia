@@ -377,13 +377,15 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
                 <p>{t.dados.investmentP2}</p>
               </div>
             </div>
-            <Cta
-              propriedade1="Preenchido (escuro)"
-              booleano={false}
-              texto={t.dados.ctaAllModels}
-              className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
-              onClick={() => onNavigate?.('/modelos')}
-            />
+            <div className="flex w-full justify-end">
+              <Cta
+                propriedade1="Preenchido (escuro)"
+                booleano={false}
+                texto={t.dados.ctaAllModels}
+                className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
+                onClick={() => onNavigate?.('/modelos')}
+              />
+            </div>
           </div>
         </section>
 
@@ -422,13 +424,15 @@ export const DadosGlobaisPage: React.FC<DadosGlobaisPageProps> = ({ onNavigate }
                 <p>{t.dados.largestModelsP2}</p>
               </div>
             </div>
-            <Cta
-              propriedade1="Preenchido (escuro)"
-              booleano={false}
-              texto={t.dados.ctaAllModels}
-              className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
-              onClick={() => onNavigate?.('/modelos')}
-            />
+            <div className="flex w-full justify-end">
+              <Cta
+                propriedade1="Preenchido (escuro)"
+                booleano={false}
+                texto={t.dados.ctaAllModels}
+                className="font-bold [&_span]:font-bold [&_span]:text-[length:var(--size-p)]"
+                onClick={() => onNavigate?.('/modelos')}
+              />
+            </div>
           </div>
 
           <div className="bg-[var(--card)] drop-shadow-[0px_6.607px_3.304px_var(--elevation-1)] flex flex-col gap-[18.161px] items-start p-6 sm:p-[34.323px] rounded-[15.858px] shrink-0 w-full xl:w-[615.15px] max-w-full overflow-hidden">

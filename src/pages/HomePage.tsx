@@ -141,7 +141,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('/comparar');
                   }}
-                  className="bg-[var(--cta-70)] inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[length:var(--size-p)] text-white whitespace-nowrap hover:opacity-90 transition-opacity"
+                  className="box-border h-[44px] lg:min-w-[227px] bg-[var(--cta-70)] border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[18px] rounded-[12px] font-inter font-bold leading-[normal] text-[length:var(--size-p)] text-white whitespace-nowrap hover:opacity-90 transition-opacity"
                   data-name="CTA"
                 >
                   <span>{t.home.ctaCompare}</span>
@@ -152,7 +152,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     e.preventDefault();
                     onNavigate('/modelos');
                   }}
-                  className="border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[20px] py-[10px] rounded-[12px] font-inter font-bold leading-normal text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:bg-[var(--cta-05)] transition-colors"
+                  className="box-border h-[44px] lg:min-w-[252px] border-2 border-[var(--cta-70)] border-solid inline-flex items-center justify-center gap-[10px] px-[18px] rounded-[12px] font-inter font-bold leading-[normal] text-[var(--cta-90)] text-[length:var(--size-p)] whitespace-nowrap hover:bg-[var(--cta-05)] transition-colors"
                   data-name="CTA"
                 >
                   <span>{t.home.ctaAllModels}</span>
@@ -369,16 +369,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 }
               />
               {idx < t.home.curadoria.length - 1 && (
-                <div className="flex items-center justify-center shrink-0 xl:h-[22.268px] xl:w-[8.229px]">
-                  <div className="xl:-rotate-90">
-                    <img
-                      alt=""
-                      src="/assets/cff57.svg"
-                      width={22}
-                      height={8}
-                      className="block w-[22.268px] h-[8.229px]"
+                <div
+                  aria-hidden="true"
+                  className="flex items-center justify-center shrink-0 size-[36px] xl:w-[24px] xl:h-[36px]"
+                >
+                  <svg
+                    viewBox="0 0 24 36"
+                    width="24"
+                    height="36"
+                    fill="none"
+                    className="block w-[24px] h-[36px] rotate-90 xl:rotate-0"
+                  >
+                    <path
+                      d="M6 5L18 18L6 31"
+                      stroke="var(--cta-90)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
-                  </div>
+                  </svg>
                 </div>
               )}
             </React.Fragment>

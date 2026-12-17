@@ -15,10 +15,10 @@ export const StarRating: React.FC = () => {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 xl:px-[64px] py-[40px]">
         <div className="flex flex-col lg:flex-row items-start lg:items-start justify-between gap-6 w-full">
           <div className="flex flex-col gap-[24px] items-start justify-center">
-            <h2 className="font-inria font-normal leading-normal text-[28px] sm:text-[36px] text-[var(--cta-90)] text-left">
+            <h2 className="font-inria font-bold leading-normal text-[28px] sm:text-[36px] text-[var(--cta-90)] text-left">
               {t.starRating.title}
             </h2>
-            <p className="font-inter font-normal leading-[22px] text-[var(--text-dark)] text-[length:var(--size-body-md)] tracking-[0px] max-w-[520px]">
+            <p className="font-inter font-normal leading-[1.5] text-[var(--text-dark)] text-[16px] sm:text-[18px] tracking-[0px] max-w-[620px]">
               {t.starRating.description}
             </p>
           </div>

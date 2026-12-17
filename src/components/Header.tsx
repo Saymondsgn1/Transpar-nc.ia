@@ -59,15 +59,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
-          className="relative shrink-0 size-[45px] block"
+          className="relative shrink-0 size-[45px] flex items-center justify-center"
           aria-label="Transparênc.IA"
         >
           <img
             alt="Transparênc.IA"
-            src="/assets/c611d.svg"
-            width={45}
-            height={45}
-            className="block size-[45px]"
+            src="/assets/logo-header-solid.svg"
+            width={36}
+            height={36}
+            className="block size-[36px]"
           />
         </a>
 
